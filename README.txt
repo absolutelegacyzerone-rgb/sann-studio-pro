@@ -24,6 +24,23 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.1.1 — PERBAIKAN SUARA TOKOH
+- Tombol "Ukur nada semua suara" (menggantikan "Ambil info nada dari Google" yang memakai alamat API yang tidak ada): membacakan satu kalimat per suara (±30 permintaan, sekali saja), mengukur nada dan kecerahan, lalu dipakai untuk memilih suara tokoh yang paling berjauhan dan untuk tombol "Pilih pria bernada tinggi".
+- Pemilihan suara otomatis: jarak terukur jadi pertimbangan utama, usia hanya bonus kecil.
+- Persona suara per tokoh jauh lebih kontras (nada, tempo, tekstur) dan kecepatan bicara berbeda per tokoh (0,90–1,10).
+- Audisi tokoh memakai kalimat asli tiap tokoh dari naskah (dengan emosinya), bukan satu kalimat yang sama.
+- Audio di HP: kunci pemutaran dibuka saat tombol ditekan, supaya audisi dan pratinjau tidak diblokir browser.
+
+VERSI 1.1 — DUBBING BAHASA LAIN
+- Tombol "🌐 Dubbing bahasa lain" di tab Studio: naskah diterjemahkan dengan Gemini (16 bahasa), lalu dibuat sebagai proyek baru dengan tokoh dan suara yang sama. Proyek asli tidak berubah. Bisa dibatalkan; jika gagal tidak ada proyek setengah jadi.
+- Proyek dubbing otomatis melewati kamus pelafalan dan eja angka khusus bahasa Indonesia.
+- Hasil terjemahan sebaiknya dibaca ulang oleh orang yang menguasai bahasanya.
+
+VERSI 1.0.1 — PERBAIKAN
+- Ekspor WAV/MP3: umpan balik langsung saat tombol ditekan (status "Menyiapkan…", bar progres, tombol terkunci agar tidak ditekan dua kali).
+- Uji mandiri tidak lagi bergantung pada pengaturan perangkat (mode satu narator, kamus bawaan, eja angka, perpustakaan tokoh); hasil yang gagal tampil paling atas dengan tombol "Salin hasil yang gagal".
+- Tab Setelan tidak lagi bisa ter-reset sendiri saat dipilih.
+
 VERSI 1.0 FINAL — RINGKASAN PERUBAHAN
 - Ekspor MP3: encoder tertanam di index.html, berjalan di worker, bitrate otomatis aman untuk 24 kHz, ada tombol "Unduh WAV saja" bila gagal, dan tombol "Unduh ulang".
 - Suara tokoh: urutan suara dibuat paling berbeda, nada dan ciri suara otomatis per tokoh, peringatan suara mirip, Audisi (tokoh proyek / semua suara pria / semua suara wanita), Perpustakaan tokoh lintas proyek.

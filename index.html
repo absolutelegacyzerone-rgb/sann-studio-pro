@@ -516,7 +516,7 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
         <div class="small muted">Membacakan kalimat yang sama dengan beberapa suara lalu mengukur nada dasar, kecerahan, dan tempo, untuk melihat apakah suara pria (atau wanita) benar-benar berbeda. 1 permintaan per suara; hasil disimpan.</div>
         <div class="row" style="margin:10px 0"><span class="small muted">Tampilkan:</span><div class="cs" id="cmpGen"></div></div>
         <div class="cs scroll" id="cmpPick" style="max-height:150px"></div>
-        <div class="row" style="margin-top:10px"><button class="btn pri" data-act="cmpRun">Bandingkan suara terpilih</button><button class="btn" data-act="cmpAuto">Pilih 4 pria (contoh)</button><button class="btn" data-act="cmpHigh" title="Butuh info nada dari Google (tombol di sebelahnya)">Pilih pria bernada tinggi</button><button class="btn" data-act="fetchVoiceMeta" title="Mengambil klasifikasi nada rendah/sedang/tinggi tiap suara dari Google (gratis, 1 permintaan)">Ambil info nada dari Google</button><span class="chip" id="vmetaInfo"></span><span class="chip" id="cmpInfo"></span></div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" data-act="cmpRun">Bandingkan suara terpilih</button><button class="btn" data-act="cmpAuto">Pilih 4 pria (contoh)</button><button class="btn" data-act="cmpHigh" title="Butuh pengukuran nada (tombol di sebelahnya)">Pilih pria bernada tinggi</button><button class="btn" data-act="fetchVoiceMeta" title="Mengukur nada dan kecerahan tiap suara dengan membacakan satu kalimat (±30 permintaan, hanya sekali; hasilnya disimpan)">Ukur nada semua suara</button><span class="chip" id="vmetaInfo"></span><span class="chip" id="cmpInfo"></span></div>
         <div id="cmpOut"></div></div>
       <div class="card" id="sfxCard"><h3>Efek suara & musik latar</h3>
         <div class="small muted">Baris <b>SFX:</b> di naskah dicocokkan dengan kata kunci efek (mis. “klik”, “pssh”) lalu diputar tepat sebelum kalimat berikutnya. Berkas diproses di perangkat Anda, tidak dikirim ke mana pun.</div>
@@ -1434,7 +1434,7 @@ const Direction = {
   decorate(text) { return text; },
   signature(scene, project) {
     const e = this.effective(scene, project); const us = Screenplay.sceneUtterances(project, scene);
-    return hash([JSON.stringify(us.map((u) => [u.role, u.kind, Pron.replace(u.text, project), u.emotion, u.intensity, u.delivery, u.pace, u.padBefore || 0, u.padAfter || 0, Cast.voiceFor(project, u.role), Cast.styleFor(project, u.speaker), Cast.pitchFor(project, u.role), ((project.takes || {})[u.uid] || {}).cur || 0])), Sfx.sig(project, us), e.pauseStyle, this.useMeta() ? 'M' : 'P', Settings.v.readMode].join('|'));
+    return hash([JSON.stringify(us.map((u) => [u.role, u.kind, Pron.replace(u.text, project), u.emotion, u.intensity, u.delivery, u.pace, u.padBefore || 0, u.padAfter || 0, Cast.voiceFor(project, u.role), Cast.styleFor(project, u.speaker), Cast.pitchFor(project, u.role), Cast.speedFor(project, u.role), ((project.takes || {})[u.uid] || {}).cur || 0])), Sfx.sig(project, us), e.pauseStyle, this.useMeta() ? 'M' : 'P', Settings.v.readMode].join('|'));
   },
   /** Instruksi gaya SINGKAT (instruksi panjang cenderung ikut terbaca). Mode prefix "Say …:" memakai versi ringkas. */
   uttStyle(u, p, compact) {
@@ -2382,12 +2382,21 @@ UI.actions = {
   },
   copyLog() { const t = Sys.logs.map((l) => `${l.t} ${l.level} ${l.msg}`).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Log disalin.', 'ok')).catch(() => toast('Tidak bisa menyalin otomatis; pilih teks log secara manual.', 'warn')); },
   clearLog() { Sys.logs = []; UI.renderLog(); },
-  async selfTest() { $('#selfTestOut').innerHTML = '<span class="muted">Menjalankan…</span>'; const r = await runSelfTest(); $('#selfTestOut').innerHTML = `<div><b>${r.filter((x) => x[1]).length}/${r.length} lulus</b></div>` + r.map(([n, ok, d]) => `<div style="color:${ok ? 'var(--ok)' : 'var(--err)'}">${ok ? '✔' : '✖'} ${esc(n)} <span class="muted">${esc(d || '')}</span></div>`).join(''); },
+  async selfTest() { $('#selfTestOut').innerHTML = '<span class="muted">Menjalankan…</span>'; const r = await runSelfTest(); UI._stRes = r; const bad = r.filter((x) => !x[1]); const row = ([n, ok, d]) => `<div style="color:${ok ? 'var(--ok)' : 'var(--err)'}">${ok ? '✔' : '✖'} ${esc(n)} <span class="muted">${esc(d || '')}</span></div>`; $('#selfTestOut').innerHTML = `<div><b>${r.length - bad.length}/${r.length} lulus</b>${bad.length ? ` · <button class="btn sm" data-act="copyTest">Salin hasil yang gagal</button>` : ''}</div>` + bad.map(row).join('') + r.filter((x) => x[1]).map(row).join(''); },
+  copyTest() { const t = (UI._stRes || []).filter((x) => !x[1]).map((x) => x[0] + ' :: ' + (x[2] || '')).join('\n'); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Hasil gagal disalin.', 'ok'), () => toast('Tidak bisa menyalin otomatis; catat teks di layar.', 'warn')); },
 };
 UI.readScript = function () { const p = App.project; p.title = $('#scTitle').value.trim() || 'Tanpa judul'; p.lang = $('#scLang').value; p.script = $('#scText').value; p.scriptHash = hash(p.script); };
 UI.exportMaster = async function (type) {
-  const p = App.project; if (!App.master) { if (!p.scenes.some((s) => s.audio.status === 'done')) return toast('Belum ada audio. Generate dulu.', 'warn'); await AudioStudio.renderMaster(); }
-  const m = App.master; if (!m) return; await this.doExport(m.samples, m.rate, type, `${slug(p.title)}_narasi_${nowStamp()}.${type}`);
+  const p = App.project; if (this._busy) return toast('Ekspor sedang berjalan, tunggu sebentar.', 'warn');
+  if (!p.scenes.some((s) => s.audio.status === 'done')) return toast('Belum ada audio. Generate dulu.', 'warn');
+  this._busy = true; const btns = [...document.querySelectorAll('[data-act=expWav],[data-act=expMp3]')]; btns.forEach((b) => b.classList.add('dis'));
+  const wrap = $('#expBarWrap'); const bar = $('#expBar'); wrap.classList.remove('hide'); bar.style.width = '4%'; this.exportNote(`<span class="muted">⏳ Menyiapkan ${type.toUpperCase()}… jangan tutup atau pindah halaman.</span>`);
+  await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0)));
+  try {
+    if (!App.master) await AudioStudio.renderMaster((f) => { if (typeof f === 'number') bar.style.width = Math.max(4, Math.round(f * 40)) + '%'; });
+    const m = App.master; if (!m) return; this.exportNote(`<span class="muted">⏳ Mengodekan ${type.toUpperCase()}${type === 'mp3' ? ' (MP3 lebih lama dari WAV)' : ''}…</span>`);
+    await this.doExport(m.samples, m.rate, type, `${slug(p.title)}_narasi_${nowStamp()}.${type}`);
+  } catch (e) { this.exportNote(`<span style="color:var(--err)">✖ Ekspor gagal: ${esc(e.message)}</span>`); Sys.log('err', 'Ekspor gagal: ' + e.message); } finally { this._busy = false; btns.forEach((b) => b.classList.remove('dis')); }
 };
 
 /* ---------- self test: real checks of engine code, no network ---------- */
@@ -2579,7 +2588,7 @@ Gen.renderScene = async function (s, p, signal) {
       rec = { pcm: pcm.buffer, rate, ts: Date.now() }; await Storage.audioPut(p.id, L.key, rec); Quota.keys.add(L.key); Quota._pc.t = 0; Duet.learn(L.text.length, pcm.length / rate);
       const fl = this.lineFlags(pcm, rate, L.text); if (fl.length) p.lineQc[L.key] = fl; else delete p.lineQc[L.key];
     }
-    rate = rec.rate; let px = AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 70); const pst = Cast.pitchFor(p, u.role); if (pst) px = AudioProc.pitch(px, pst); parts.push({ x: px, u, key: L.key });
+    rate = rec.rate; let px = AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 70); const pst = Cast.pitchFor(p, u.role); if (pst) px = AudioProc.pitch(px, pst); px = Cast.speedApply(p, u.role, px); parts.push({ x: px, u, key: L.key });
   }
   /* SFX: dimainkan tepat sebelum bagian berikutnya (atau setelah bagian terakhir) */
   const sfxFor = async (texts) => { const out = []; for (const t of texts || []) { const m = Sfx.match(p, t); if (!m) continue; let x = await Sfx.load(p, m.id); if (x) { if (x.length > rate * 1.5) x = x.subarray(0, Math.round(rate * 1.5)); out.push(x); } } return out; };
@@ -2662,7 +2671,7 @@ const Pack = {
     const out = []; const roles = [...new Set(m.timeline.map((t) => t.speaker))];
     for (const r of roles) {
       const buf = new Float32Array(m.samples.length);
-      for (const t of m.timeline.filter((x) => x.speaker === r)) { const rec = await Storage.audioGet(p.id, t.key); if (!rec) continue; let x = AudioProc.toFloat(new Int16Array(rec.pcm)); const ps = Cast.pitchFor(p, t.role); if (ps) x = AudioProc.pitch(x, ps); if (rec.rate !== m.rate) x = AudioProc.resample(x, rec.rate / m.rate); const st = Math.round(t.start * m.rate); for (let i = 0; i < x.length && st + i < buf.length; i++) buf[st + i] += x[i] * m.gain; }
+      for (const t of m.timeline.filter((x) => x.speaker === r)) { const rec = await Storage.audioGet(p.id, t.key); if (!rec) continue; let x = AudioProc.toFloat(new Int16Array(rec.pcm)); const ps = Cast.pitchFor(p, t.role); if (ps) x = AudioProc.pitch(x, ps); x = Cast.speedApply(p, t.role, x); if (rec.rate !== m.rate) x = AudioProc.resample(x, rec.rate / m.rate); const st = Math.round(t.start * m.rate); for (let i = 0; i < x.length && st + i < buf.length; i++) buf[st + i] += x[i] * m.gain; }
       out.push({ name: `stems/${slug(Screenplay.title(r))}.wav`, data: new Uint8Array(await AudioStudio.encodeWav(buf, m.rate).arrayBuffer()) });
     } return out;
   },
@@ -2723,7 +2732,7 @@ Object.assign(UI.actions, {
   async playLine(el) {
     const p = App.project; const s = p.scenes.find((q) => q.id === el.dataset.sid); const u = Screenplay.sceneUtterances(p, s).find((x) => x.uid === el.dataset.uid); if (!u) return;
     const rec = await Storage.audioGet(p.id, Gen.lineKey(p, u).key); if (!rec) return toast('Baris ini belum dibuat.', 'warn');
-    let lx = AudioProc.toFloat(new Int16Array(rec.pcm)); const lst = Cast.pitchFor(p, u.role); if (lst) lx = AudioProc.pitch(lx, lst); const blob = AudioStudio.encodeWav(lx, rec.rate); const pl = $('#scenePlayer'); if (App.sceneUrl) URL.revokeObjectURL(App.sceneUrl); App.sceneUrl = URL.createObjectURL(blob); pl.src = App.sceneUrl; pl.classList.remove('hide'); try { await pl.play(); } catch (e) { /* user gesture */ }
+    let lx = AudioProc.toFloat(new Int16Array(rec.pcm)); const lst = Cast.pitchFor(p, u.role); if (lst) lx = AudioProc.pitch(lx, lst); lx = Cast.speedApply(p, u.role, lx); const blob = AudioStudio.encodeWav(lx, rec.rate); const pl = $('#scenePlayer'); if (App.sceneUrl) URL.revokeObjectURL(App.sceneUrl); App.sceneUrl = URL.createObjectURL(blob); pl.src = App.sceneUrl; pl.classList.remove('hide'); try { await pl.play(); } catch (e) { /* user gesture */ }
   },
   async regenLine(el) {
     if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const p = App.project; const s = p.scenes.find((q) => q.id === el.dataset.sid); const u = Screenplay.sceneUtterances(p, s).find((x) => x.uid === el.dataset.uid); if (!u) return;
@@ -3192,14 +3201,17 @@ boot().then(() => { Sys.probe().then(() => UI.renderBanners()); });
   };
   // 2) Audisi
   let stop = false;
+  const firstLine = (p, role) => { for (const sc of p.scenes) { const u = Screenplay.sceneUtterances(p, sc).find((x) => x.speaker === role || x.role === role); if (u) return u; } return null; };
   UI.actions.auditionStop = () => { stop = true; const a = $('#voicePlayer'); if (a) a.pause(); };
   UI.actions.audition = async () => {
     const p = App.project; Cast.ensure(p); const ok = await Sys.ensureKey(() => UI.actions.audition(), 'Audisi membutuhkan API key (1 permintaan per suara).'); if (!ok) return; stop = false;
     const mode = $('#audSet').value; const R = mode === 'tokoh' ? rolesOf(p) : VOICES.map((v) => v[0]).filter((id) => vInfo(id).jk === (mode === 'pria' ? 'Pria' : 'Wanita')).map((id) => [vInfo(id).nama, id, 0]); $('#audSum').innerHTML = ''; const meta = Direction.useMeta(); const au = $('#voicePlayer'); const info = $('#audInfo');
     for (let i = 0; i < R.length && !stop; i++) {
-      const [role, voice, pt] = R[i]; const nm = mode === 'tokoh' ? Screenplay.title(role) : role; const text = `Halo, aku ${nm}. Beginilah suaraku di dalam cerita ini.`;
-      const rr = mode === 'tokoh' ? role : 'NARATOR'; const u = { role: rr, speaker: rr, kind: rr === 'NARATOR' ? 'narasi' : 'dialog', text, dir: '', beat: 0, emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' }; const style = Direction.uttStyle(u, p, !meta);
-      info.textContent = `Memutar ${i + 1}/${R.length}: ${nm} · ${vInfo(voice).nama}`;
+      const [role, voice, pt] = R[i]; const nm = mode === 'tokoh' ? Screenplay.title(role) : role; let text = `Halo, aku ${nm}. Beginilah suaraku di dalam cerita ini.`;
+      const rr = mode === 'tokoh' ? role : 'NARATOR'; let u = { role: rr, speaker: rr, kind: rr === 'NARATOR' ? 'narasi' : 'dialog', text, dir: '', beat: 0, emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' };
+      if (mode === 'tokoh') { const real = firstLine(p, role); if (real) { text = real.text.length > 160 ? real.text.slice(0, 160).replace(/\s+\S*$/, '') : real.text; u = { ...real, text }; } }
+      const style = Direction.uttStyle(u, p, !meta);
+      info.textContent = `Memutar ${i + 1}/${R.length}: ${nm} · ${vInfo(voice).nama}` + (mode === 'tokoh' ? ' — “' + text.slice(0, 50) + (text.length > 50 ? '…' : '') + '”' : '');
       try {
         await UI.playSample(au, `aud|${Settings.v.ttsModel}|${voice}|${pt}|${hash(style + text)}`, async () => {
           const r = await TTS.synth({ text, style: meta ? style : style.replace(/; /g, ', '), voice, useMeta: meta }); const a = Compare.analyze(r.pcm, r.rate, text.length);
@@ -3297,7 +3309,7 @@ boot().then(() => { Sys.probe().then(() => UI.renderBanners()); });
     .replace(new RegExp('(?<![A-Za-z_])(?:' + N + ')(?![\\w])', 'g'), (m) => (/^0\d/.test(m) || m.replace(/\D/g, '').length > 9) ? dg(m.replace(/\D/g, '')) : num(m))
     .replace(/\bdr\./gi, 'dokter').replace(/\bdll\.?(?=\s|$)/gi, 'dan lain-lain').replace(/\bdsb\.?(?=\s|$)/gi, 'dan sebagainya').replace(/\bdst\.?(?=\s|$)/gi, 'dan seterusnya')
     .replace(/\byg\b/gi, 'yang').replace(/\bdgn\b/gi, 'dengan').replace(/\btdk\b/gi, 'tidak').replace(/\butk\b/gi, 'untuk').replace(/\bspt\b/gi, 'seperti').replace(/\bjl\./gi, 'jalan')  .replace(/\bvs\.?(?=\s)/gi, 'versus').replace(/\s&\s/g, ' dan ');
-  window.__norm = norm; const R0 = Pron.replace; Pron.replace = function (t, p) { const o = R0.call(this, t, p); return Settings.v.normNum === false ? o : norm(o); };
+  window.__norm = norm; const R0 = Pron.replace; Pron.replace = function (t, p) { const nonId = !!(p && ['en', 'ja', 'ko', 'zh', 'ar', 'hi', 'es', 'fr', 'de', 'pt', 'ru', 'nl', 'it', 'th', 'vi', 'tr'].includes(p.lang)); const keep = Settings.v.autoPron; if (nonId) Settings.v.autoPron = false; try { const o = R0.call(this, t, p); return (nonId || Settings.v.normNum === false) ? o : norm(o); } finally { if (nonId) Settings.v.autoPron = keep; } };
   $('#pnAuto').closest('.row').insertAdjacentHTML('beforeend', '<label class="small"><input type="checkbox" id="pnNum"> Eja angka, tanggal, uang, dan singkatan</label>');
   $('#pnNum').checked = Settings.v.normNum !== false; $('#pnNum').addEventListener('change', (e) => { Settings.v.normNum = e.target.checked; Settings.save(); UI.refreshStatuses(); });
   // D) Pra-periksa + preset gaya cerita
@@ -3689,8 +3701,9 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 (() => {
   const RS0 = runSelfTest;
   const extra = async () => {
-    const R = []; const t = (n, f) => { try { const r = f(); R.push(['[Baru] ' + n, r === true || !!(r && r.ok), r && r.d]); } catch (e) { R.push(['[Baru] ' + n, false, 'exception: ' + e.message]); } };
-    const ta = async (n, f) => { try { const r = await f(); R.push(['[Baru] ' + n, r === true || !!(r && r.ok), r && r.d]); } catch (e) { R.push(['[Baru] ' + n, false, 'exception: ' + e.message]); } };
+    const R = []; const KEEP = { ...Settings.v }; const FORCE = () => { Object.assign(Settings.v, { readMode: 'cast', autoPron: true, normNum: true, libAuto: true, mp3Kbps: 128 }); };
+    const t = (n, f) => { FORCE(); try { const r = f(); R.push(['[Baru] ' + n, r === true || !!(r && r.ok), r && r.d]); } catch (e) { R.push(['[Baru] ' + n, false, 'exception: ' + e.message]); } finally { Object.assign(Settings.v, KEEP); } };
+    const ta = async (n, f) => { FORCE(); try { const r = await f(); R.push(['[Baru] ' + n, r === true || !!(r && r.ok), r && r.d]); } catch (e) { R.push(['[Baru] ' + n, false, 'exception: ' + e.message]); } finally { Object.assign(Settings.v, KEEP); } };
     const nz = window.__norm; const sine = (f, sec, rate = 24000) => Float32Array.from({ length: Math.round(sec * rate) }, (_, i) => 0.4 * Math.sin(2 * Math.PI * f * i / rate));
     const zc = (x, rate) => { let c = 0; for (let i = 1; i < x.length; i++) if ((x[i - 1] < 0) !== (x[i] < 0)) c++; return c / 2 / (x.length / rate); };
     t('Eja uang, persen, satuan', () => { const o = nz('Rp 17.500, 25%, 3 km, 36,5°C'); return { ok: o === 'tujuh belas ribu lima ratus rupiah, dua puluh lima persen, tiga kilometer, tiga puluh enam koma lima derajat Celsius', d: o }; });
@@ -3712,8 +3725,17 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     t('Tab Suara: setiap kartu punya kelompok tab', () => { const kids = [...document.querySelector('#v-voices').children].filter((c) => !c.classList.contains('vtabs')); return { ok: kids.every((c) => c.dataset.vt), d: kids.length + ' kartu' }; });
     t('Setelan: tiap kartu punya tab dan hanya satu tab tampil sekaligus', () => { const sv = document.querySelector('#v-settings'); const kids = [...sv.children].filter((c) => !c.classList.contains('stabs')); return { ok: kids.length >= 8 && kids.every((c) => c.dataset.st) && ['api', 'audio', 'data', 'diag'].every((k) => kids.some((c) => c.dataset.st === k)), d: kids.length + ' kartu' }; });
     t('Encoder MP3 tertanam di index.html (tidak butuh lame.min.js)', () => { const e = document.getElementById('lameSrc'); return { ok: !!e && e.textContent.length > 100000 && e.textContent.includes('Mp3Encoder'), d: e ? Math.round(e.textContent.length / 1024) + ' KB' : 'tidak ada' }; });
-    t('Tidak ada ID ganda di halaman', () => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); const d = ids.filter((i, k) => ids.indexOf(i) !== k); return { ok: !d.length, d: d.join(',') }; });
-    t('Semua tombol data-act punya penangan', () => { const miss = [...new Set([...document.querySelectorAll('[data-act]')].map((b) => b.dataset.act))].filter((a) => typeof UI.actions[a] !== 'function'); return { ok: !miss.length, d: miss.join(',') }; });
+    t('Dubbing: potong & rakit ulang naskah, struktur tetap', () => { const sc = 'ADEGAN 1\nVISUAL: Dapur "x".\nNARATOR: "Malam itu sunyi."\nRIN (menangis pelan): "Aku takut. Sungguh!"'; const o = window.__dub.segments(sc); const out = o.segs.map((x) => '[EN] ' + x.text); const nw = window.__dub.rebuild(o.lines, o.segs, out, 'en'); return { ok: o.segs.length === 2 && nw === 'ADEGAN 1\nVISUAL: Dapur "x".\nNARATOR: "[EN] Malam itu sunyi."\nRIN (menangis pelan): "[EN] Aku takut. Sungguh!"', d: o.segs.length + ' bagian' }; });
+    t('Dubbing: tanda kutip dalam terjemahan dinetralkan, titik Jepang jadi titik biasa', () => ({ ok: window.__dub.post('Dia bilang "ya"。 Baik！', 'ja') === "Dia bilang 'ya'. Baik!", d: window.__dub.post('Dia bilang "ya"。 Baik！', 'ja') }));
+    t('Dubbing: proyek non-Indonesia melewati kamus bawaan dan eja angka', () => { const p = newProject('x'); p.lang = 'en'; const a = Pron.replace('sukiyaki 5%', p); p.lang = 'id'; const b = Pron.replace('sukiyaki 5%', p); return { ok: a === 'sukiyaki 5%' && b === 'su-ki-ya-ki lima persen', d: a + ' | ' + b }; });
+    t('Dubbing: gaya suara memakai nama bahasa target', () => { const p = newProject('x'); p.script = 'VISUAL: x\nRIN: "Hi."'; Cast.ensure(p); p.lang = 'en'; const st = Cast.styleFor(p, 'RIN'); return { ok: !/Indonesian/.test(st), d: st }; });
+    t('Persona tokoh: gaya tiap tokoh pria berbeda dan tidak saling bertentangan', () => { const p = newProject('x'); p.script = 'VISUAL: x\n' + 'AA BB CC DD EE'.split(' ').map((n) => n + ': "Halo."').join('\n'); Cast.ensure(p); const st = Object.keys(p.cast).filter((r) => p.cast[r].gender === 'P').map((r) => Cast.styleFor(p, r)); return { ok: st.length >= 3 && new Set(st).size === st.length && st.every((x) => !/light and bright/.test(x) || !/deep|gravelly/.test(x)), d: st.length + ' gaya unik' }; });
+    t('Kecepatan per tokoh: dalam 0,90–1,10 dan tokoh sejenis berbeda', () => { const p = newProject('x'); p.script = 'VISUAL: x\nAA: "a."\nBB: "b."\nCC: "c."'; Cast.ensure(p); const sp = Object.keys(p.cast).map((r) => Cast.speedFor(p, r)); return { ok: sp.every((x) => x >= 0.9 && x <= 1.1) && new Set(sp).size === sp.length, d: sp.join(',') }; });
+    t('Kecepatan per tokoh mengubah durasi audio sesuai faktor', () => { const p = newProject('x'); p.script = 'VISUAL: x\nAA: "a."\nBB: "b."'; Cast.ensure(p); const x = sine(200, 2); const r = Object.keys(p.cast)[1]; const sp = Cast.speedFor(p, r); const y = Cast.speedApply(p, r, x); return { ok: Math.abs(y.length / x.length - 1 / sp) < 0.05, d: 'faktor ' + sp + ', rasio ' + (y.length / x.length).toFixed(3) }; });
+    t('Pemilihan otomatis memakai nada terukur untuk memilih suara berjauhan', () => { const keep = Settings.v.voiceStats; Settings.v.voiceStats = { Puck: { f0: 200, cen: 2000 }, Charon: { f0: 100, cen: 1200 }, Fenrir: { f0: 205, cen: 2050 }, Orus: { f0: 150, cen: 1600 } }; try { const pick = Cast.pick(['Fenrir', 'Orus'], new Set(['Puck', 'Charon'])); return { ok: pick === 'Orus', d: pick }; } finally { Settings.v.voiceStats = keep; } });
+    t('Tombol ukur nada tidak lagi memakai alamat Google yang tidak ada', () => ({ ok: !String(UI.actions.fetchVoiceMeta).includes('/voices?pageSize') && /Ukur nada/.test(document.querySelector('[data-act=fetchVoiceMeta]').textContent) }));
+    t('Tidak ada ID ganda di halaman', () => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); const d = ids.filter((i, k) => ids.indexOf(i) !== k); return { ok: !d.length, d: d.length ? 'ID ganda: ' + [...new Set(d)].join(',') : 'tidak ada' }; });
+    t('Semua tombol data-act punya penangan', () => { const miss = [...new Set([...document.querySelectorAll('[data-act]')].map((b) => b.dataset.act))].filter((a) => typeof UI.actions[a] !== 'function'); return { ok: !miss.length, d: miss.length ? 'tanpa penangan: ' + miss.join(',') : 'semua punya penangan' }; });
     await ta('Ekspor WAV: header RIFF valid', async () => { const b = await AudioStudio.exportBlob(sine(220, 0.5), 24000, 'wav'); const h = new Uint8Array(await b.slice(0, 4).arrayBuffer()); return { ok: String.fromCharCode(...h) === 'RIFF' && b.size > 20000, d: b.size + ' byte' }; });
     await ta('Ekspor MP3 192 kbps pada 24 kHz otomatis aman (≤160)', async () => { const keep = Settings.v.mp3Kbps; Settings.v.mp3Kbps = 192; try { const b = await AudioStudio.exportBlob(sine(220, 1), 24000, 'mp3'); const h = new Uint8Array(await b.slice(0, 2).arrayBuffer()); return { ok: b.size > 4000 && h[0] === 0xFF && (h[1] & 0xE0) === 0xE0, d: b.size + ' byte, jalur ' + AudioStudio.lastMp3Path }; } finally { Settings.v.mp3Kbps = keep; } });
     return R;
@@ -3731,13 +3753,126 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const T = [['api', 'API & Model'], ['audio', 'Audio'], ['data', 'Data'], ['diag', 'Uji']];
   sv.insertAdjacentHTML('afterbegin', '<div class="row stabs" style="gap:8px;margin:4px 0 10px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px">' + T.map(([k, n]) => `<button class="btn sm" style="white-space:nowrap" data-act="setTab" data-t="${k}">${n}</button>`).join('') + '</div>');
   const css = document.createElement('style'); css.textContent = T.map(([k]) => `#v-settings[data-tab=${k}]>[data-st]:not([data-st=${k}])`).join(',') + '{display:none!important}'; document.head.appendChild(css);
-  const set = (k) => { sv.dataset.tab = k; sv.querySelectorAll('.stabs .btn').forEach((b) => b.classList.toggle('pri', b.dataset.t === k)); };
+  let lastSet = 0; const set = (k) => { lastSet = Date.now(); sv.dataset.tab = k; sv.querySelectorAll('.stabs .btn').forEach((b) => b.classList.toggle('pri', b.dataset.t === k)); };
   UI.actions.setTab = (el) => { set(el.dataset.t); window.scrollTo(0, 0); };
-  set('api'); document.querySelectorAll('[data-view=settings]').forEach((b) => b.addEventListener('click', () => set('api'), true)); let was = false; setInterval(() => { const on = !!sv.offsetParent; if (on && !was) set('api'); was = on; }, 400);
+  set('api'); document.querySelectorAll('[data-view=settings]').forEach((b) => b.addEventListener('click', () => set('api'), true)); let was = false; setInterval(() => { const on = !!sv.offsetParent; if (on && !was && Date.now() - lastSet > 2000) set('api'); was = on; }, 400);
 })();
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.0 final · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.1.1 · By Iksan Maulana</div>'); })();
+</script>
+<script>
+/* ---- Dubbing bahasa lain: terjemahkan naskah dengan Gemini lalu buat proyek baru ---- */
+(() => {
+  const $ = (q) => document.querySelector(q);
+  const sty = document.createElement('style'); sty.textContent = '#mDub .cs.scroll{max-height:none!important;overflow:visible!important}'; document.head.appendChild(sty);
+  const LANGS = { en: ['Inggris', 'English'], ja: ['Jepang', 'Japanese'], ko: ['Korea', 'Korean'], zh: ['Mandarin', 'Mandarin Chinese'], ar: ['Arab', 'Arabic'], hi: ['Hindi', 'Hindi'], es: ['Spanyol', 'Spanish'], fr: ['Prancis', 'French'], de: ['Jerman', 'German'], pt: ['Portugis', 'Portuguese'], ru: ['Rusia', 'Russian'], nl: ['Belanda', 'Dutch'], it: ['Italia', 'Italian'], th: ['Thai', 'Thai'], vi: ['Vietnam', 'Vietnamese'], tr: ['Turki', 'Turkish'] };
+  const langEn = (p) => (LANGS[p.lang] || [])[1];
+  // gaya suara memakai nama bahasa target, bukan "Indonesian"
+  const SF = Cast.styleFor; Cast.styleFor = function (p, role) { const o = SF.call(this, p, role); return o && p && langEn(p) && p.lang !== 'id' ? o.replace(/Indonesian/g, langEn(p)) : o; };
+  const US = Direction.uttStyle; Direction.uttStyle = function (u, p, ...a) { const o = US.call(this, u, p, ...a); return typeof o === 'string' && p && langEn(p) && p.lang !== 'id' ? o.replace(/Indonesian/g, langEn(p)) : o; };
+  // potong naskah menjadi bagian yang diterjemahkan: kutipan (format skenario) atau baris utuh (prosa)
+  const sel = $('#scLang'); Object.entries(LANGS).forEach(([k, v]) => { if (![...sel.options].some((o) => o.value === k)) sel.add(new Option(v[0], k)); });
+  const segments = (script) => {
+    const fmt = Screenplay.parse(script).format; const lines = String(script).split('\n'); const segs = [];
+    lines.forEach((ln, li) => {
+      const m = Screenplay.LABEL.exec(ln.trim()); if (m && m[1].trim() === 'VISUAL') return;
+      if (fmt === 'screenplay') { const re = /"([^"\n]+)"|“([^”\n]+)”/g; let q; while ((q = re.exec(ln))) segs.push({ li, a: q.index, b: q.index + q[0].length, open: q[0][0], text: q[1] || q[2] }); }
+      else if (ln.trim() && !/^(-{3,}|={3,}|\*{3,})$/.test(ln.trim())) segs.push({ li, a: 0, b: ln.length, open: '', text: ln.trim() });
+    });
+    return { segs, lines, fmt };
+  };
+  const post = (t, lang) => { t = String(t).replace(/["“”]/g, "'").replace(/\s+/g, ' ').trim(); if (['ja', 'zh', 'ar', 'hi', 'th'].includes(lang)) t = t.replace(/[。｡]/g, '. ').replace(/！/g, '! ').replace(/？|؟/g, '? ').replace(/।/g, '. ').replace(/\s+([.!?])/g, '$1').replace(/\s+/g, ' ').trim(); return t; };
+  const rebuild = (lines, segs, out, lang) => { const L = lines.slice(); for (let i = segs.length - 1; i >= 0; i--) { const s = segs[i]; const t = post(out[i], lang); const rep = s.open === '“' ? '“' + t + '”' : s.open === '"' ? '"' + t + '"' : t; L[s.li] = L[s.li].slice(0, s.a) + rep + L[s.li].slice(s.b); } return L.join('\n'); };
+  const chunks = (segs) => { const out = []; let cur = [], n = 0; segs.forEach((s, i) => { if (cur.length && (n + s.text.length > 4500 || cur.length >= 50)) { out.push(cur); cur = []; n = 0; } cur.push(i); n += s.text.length; }); if (cur.length) out.push(cur); return out; };
+  let abort = null;
+  const ask = async (texts, lang, signal) => {
+    const prompt = `You are a professional dubbing translator. Translate each Indonesian line below into ${LANGS[lang][1]} for voice actors of an animation to read aloud. Keep the meaning, emotion, tone and register of each line; keep proper names unchanged; keep numbers as digits; keep each translation about the same length so it fits the timing; do not merge, split, add or remove lines; do not add quotation marks or notes. Return ONLY a JSON array of exactly ${texts.length} strings in the same order.\nINPUT:\n${JSON.stringify(texts)}`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const j = await Sys.withModel('analysis', (mid) => Sys.request(`/models/${encodeURIComponent(mid)}:generateContent`, { method: 'POST', signal, timeout: 120000, body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2, responseMimeType: 'application/json' } } }));
+      const c = j.candidates && j.candidates[0]; const txt = c && c.content && c.content.parts ? c.content.parts.map((x) => x.text || '').join('') : '';
+      try { const a = JSON.parse(txt.replace(/^```json|```$/g, '').trim()); if (Array.isArray(a) && a.length === texts.length && a.every((x) => typeof x === 'string' && x.trim())) return a; } catch (e) { /* coba lagi */ }
+    }
+    if (texts.length > 1) { const h = texts.length >> 1; return (await ask(texts.slice(0, h), lang, signal)).concat(await ask(texts.slice(h), lang, signal)); }
+    throw new ApiError('bad_response', 'Model tidak mengembalikan terjemahan yang valid untuk satu baris.', 200);
+  };
+  window.__dub = { segments, rebuild, post, chunks, LANGS };
+  // antarmuka
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'mDub';
+  m.innerHTML = '<div class="box"><div class="row sp"><h2 class="grow">🌐 Dubbing bahasa lain</h2><button class="btn sm" id="mDubClose">Tutup</button></div><p class="muted small">Naskah diterjemahkan dengan Gemini, lalu dibuat sebagai <b>proyek baru</b> dengan tokoh dan suara yang sama. Proyek asli tidak berubah. Nama tokoh, arahan (mis. menangis pelan), dan baris VISUAL tidak diterjemahkan.</p><div class="row" style="margin-top:8px"><select id="dubLang">' + Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('') + '</select></div><div id="dubInfo" class="small" style="margin:10px 0"></div><div class="row"><button class="btn pri" data-act="dubGo">Terjemahkan & buat proyek</button><button class="btn sm" data-act="dubCancel">Batal</button></div><div id="dubStat" class="small" style="margin-top:10px"></div><div class="small muted" style="margin-top:10px">Hasil terjemahan sebaiknya dibaca ulang oleh orang yang menguasai bahasanya. Dukungan bahasa suara tergantung model TTS yang dipilih di Setelan, dan Gemini mengenali bahasa dari teksnya. Pelafalan otomatis dan eja angka khusus bahasa Indonesia dimatikan di proyek dubbing.</div></div>';
+  m.querySelector('#mDubClose').onclick = () => m.classList.remove('on');
+  const info = () => { const o = segments(App.project.script); const n = o.segs.length, ch = o.segs.reduce((a, s) => a + s.text.length, 0); $('#dubInfo').innerHTML = n ? `${n} bagian teks · ${ch.toLocaleString('id-ID')} karakter · ±${chunks(o.segs).length} permintaan Gemini` : '<span style="color:var(--err)">Naskah kosong atau tidak ada dialog yang bisa diterjemahkan.</span>'; return n; };
+  UI.actions.dubOpen = () => { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); if (App.project.dubOf) return toast('Proyek ini sudah versi dubbing. Buka proyek asli untuk membuat bahasa lain.', 'warn', 5000); $('#dubStat').textContent = ''; info(); m.classList.add('on'); try { m.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* noop */ } };
+  UI.actions.dubCancel = () => { if (abort) { abort.abort(); abort = null; $('#dubStat').textContent = 'Dibatalkan.'; } else m.classList.remove('on'); };
+  UI.actions.dubGo = async () => {
+    if (abort) return; const src = App.project; const lang = $('#dubLang').value; const o = segments(src.script); if (!o.segs.length) return toast('Tidak ada teks untuk diterjemahkan.', 'warn');
+    const ok = await Sys.ensureKey(() => UI.actions.dubGo(), 'Dubbing membutuhkan API key Gemini.'); if (!ok) return; const ac = new AbortController(); abort = ac; const out = new Array(o.segs.length); const stop = () => { if (ac.signal.aborted) throw new DOMException('Dibatalkan', 'AbortError'); }; const ch = chunks(o.segs);
+    try {
+      for (let i = 0; i < ch.length; i++) { $('#dubStat').textContent = `Menerjemahkan bagian ${i + 1} dari ${ch.length}…`; const tr = await ask(ch[i].map((k) => o.segs[k].text), lang, ac.signal); stop(); ch[i].forEach((k, j) => { out[k] = tr[j]; }); }
+      stop(); const script = rebuild(o.lines, o.segs, out, lang); const base = newProject(src.title + ' (' + LANGS[lang][0] + ')');
+      const np = Object.assign(base, JSON.parse(JSON.stringify({ voice: src.voice, defaults: src.defaults, cast: src.cast, castV: src.castV || 2 })), { script, lang, dubOf: src.id });
+      if (np.cast) Object.values(np.cast).forEach((c) => { if (c.style) c.style = c.style.replace(/Indonesian/g, LANGS[lang][1]); });
+      await Storage.saveProject(np); await setProject(np); UI.renderAll(); $('#scTitle').value = np.title; $('#scLang').value = lang; $('#scText').value = np.script; m.classList.remove('on'); await UI.actions.analyzeLocal(); UI.go('studio');
+      toast('Versi ' + LANGS[lang][0] + ' dibuat sebagai proyek baru. Baca ulang hasil terjemahan di tab Script, cek suara tokoh, lalu Generate.', 'ok', 9000);
+    } catch (e) { if (!(e && (e.name === 'AbortError' || isAbort(e)))) { $('#dubStat').innerHTML = '<span style="color:var(--err)">✖ ' + esc(e.message) + '</span>'; Sys.log('err', 'Dubbing gagal: ' + e.message); } } finally { if (abort === ac) abort = null; }
+  };
+  const row = $('[data-act=previewFirst]'); if (row) { row.parentElement.insertAdjacentHTML('afterend', '<div class="row" style="margin-top:8px"><button class="btn" data-act="dubOpen">🌐 Dubbing bahasa lain</button></div>'); row.parentElement.nextElementSibling.insertAdjacentElement('afterend', m); } else document.body.appendChild(m);
+})();
+</script>
+<script>
+/* ---- Perbaikan suara tokoh: ukur nada lokal, persona kontras, kecepatan per tokoh, buka kunci audio HP ---- */
+(() => {
+  const $ = (q) => document.querySelector(q);
+  // 1) Pengukuran nada lokal menggantikan "Ambil info nada dari Google" (alamat /voices tidak ada di API Gemini)
+  let measuring = false, stopM = false; const vs = () => (Settings.v.voiceStats = Settings.v.voiceStats || {});
+  UI.actions.fetchVoiceMeta = async () => {
+    const btn = $('[data-act=fetchVoiceMeta]'); const info = $('#vmetaInfo');
+    if (measuring) { stopM = true; return; }
+    const ok = await Sys.ensureKey(() => UI.actions.fetchVoiceMeta(), 'Mengukur nada suara membutuhkan API key (±30 permintaan, hanya sekali).'); if (!ok) return;
+    measuring = true; stopM = false; const ids = VOICES.map((v) => v[0]); const p = App.project; const meta = Direction.useMeta(); let n = 0; const label = btn.textContent; btn.textContent = '⏹ Hentikan pengukuran';
+    const text = 'Halo, apa kabar? Hari ini kita akan bercerita bersama.'; const u = { role: 'NARATOR', speaker: 'NARATOR', kind: 'narasi', text, dir: '', beat: 0, emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' };
+    try {
+      for (const id of ids) {
+        if (stopM) break; if (vs()[id]) { n++; continue; } info.className = 'chip busy'; info.textContent = `mengukur ${n + 1}/${ids.length}…`;
+        const style = Direction.uttStyle(u, p, !meta); const r = await TTS.synth({ text, style: meta ? style : style.replace(/; /g, ', '), voice: id, useMeta: meta }); const a = Compare.analyze(r.pcm, r.rate, text.length);
+        if (a) { vs()[id] = { f0: a.f0, cen: a.cen, cps: a.cps }; Settings.save(); n++; } await sleep(250);
+      }
+      const m = {}; ['Pria', 'Wanita'].forEach((jk) => { const g = ids.filter((id) => vInfo(id).jk === jk && vs()[id]).sort((a, b) => vs()[a].f0 - vs()[b].f0); const t = Math.ceil(g.length / 3); g.forEach((id, i) => { m[id] = { pitch: i < t ? 'low' : i < 2 * t ? 'medium' : 'high', desc: 'nada terukur ' + Math.round(vs()[id].f0) + ' Hz' }; }); });
+      Settings.v.voiceMeta = m; Settings.save(); Cast.ensure(App.project, false); UI.renderVoices();
+      if (stopM) { info.className = 'chip'; info.textContent = `dihentikan (${n}/${ids.length} terukur)`; } else { info.className = 'chip ok'; info.textContent = `✓ ${n} suara terukur`; toast('Nada semua suara terukur. Tekan “Atur ulang otomatis” di tab Tokoh supaya tiap tokoh mendapat suara yang paling berbeda.', 'ok', 9000); }
+    } catch (e) { info.className = 'chip err'; info.textContent = 'gagal'; toast('Pengukuran gagal: ' + (e.message || e), 'err', 8000); }
+    finally { measuring = false; btn.textContent = label; }
+  };
+  // 2) Persona kontras per tokoh + kecepatan bicara berbeda
+  const AGE = { P: { remaja: 'teenage boy', muda: 'young man in his twenties', dewasa: 'grown man in his forties', tua: 'elderly man' }, W: { remaja: 'teenage girl', muda: 'young woman in her twenties', dewasa: 'grown woman in her forties', tua: 'elderly woman' } };
+  const PER = {
+    P: { main: ['deep, slow, gravelly baritone; calm and weary', 'bright, fast, youthful tenor; energetic and playful', 'soft, breathy mid-range voice; gentle and thoughtful', 'crisp, precise, clipped diction; confident and formal', 'warm, relaxed, easy-going voice; friendly and laid-back', 'nasal, quirky, animated voice; quick and comedic', 'rough, loud, hearty voice; boisterous', 'smooth, low, suave voice; composed and measured'], tua: ['deep, slow, gravelly voice; wise and weary', 'raspy, soft, slightly trembling voice; gentle and kind', 'warm, slow, rounded voice; like a storytelling grandfather'], remaja: ['bright, quick, youthful voice; energetic', 'soft, slightly cracking voice; shy and nervous', 'loud, cocky, fast voice; playful'] },
+    W: { main: ['warm, low, rounded voice; calm and motherly', 'bright, quick, sparkling voice; cheerful and sharp', 'soft, airy, gentle voice; shy and earnest', 'crisp, firm, authoritative voice; precise', 'sweet, light, lively voice; upbeat', 'husky, smoky voice; slow and sultry', 'brisk, matter-of-fact voice; efficient', 'dreamy, floating voice; wistful'], tua: ['warm, slow, soft voice; kind and wise', 'raspy, firm voice; stern but caring', 'gentle, trembling voice; fragile and sweet'], remaja: ['bright, quick, sweet voice; energetic', 'soft, shy, airy voice; nervous', 'sassy, fast, confident voice; playful'] },
+  };
+  const grp = (p, c) => { const k = c.age === 'tua' ? 'tua' : c.age === 'remaja' ? 'remaja' : 'main'; const same = Object.keys(p.cast).filter((r) => p.cast[r].gender === c.gender && (p.cast[r].age === 'tua' ? 'tua' : p.cast[r].age === 'remaja' ? 'remaja' : 'main') === k); return [k, same]; };
+  const SF0 = Cast.styleFor;
+  Cast.styleFor = function (p, role) {
+    const c = p.cast && p.cast[role]; if (!c || c.auto === false || role === 'NARATOR') return SF0.call(this, p, role);
+    const g = c.gender === 'W' ? 'W' : 'P'; const [k, same] = grp(p, c); const list = PER[g][k]; const i = Math.max(0, same.indexOf(role));
+    const o = `${AGE[g][c.age] || AGE[g].muda}, ${list[i % list.length]}, natural spoken Indonesian`; const L = window.__dub && p.lang && p.lang !== 'id' ? window.__dub.LANGS[p.lang] : null; return L ? o.replace(/Indonesian/g, L[1]) : o;
+  };
+  const SPREAD = [0, 0.05, -0.04, 0.08, -0.06, 0.03, -0.08, 0.06]; const BASE = { remaja: 1.04, muda: 1, dewasa: 0.98, tua: 0.93 };
+  Cast.speedFor = (p, role) => { const c = (p.cast || {})[role]; if (!c || c.auto === false || role === 'NARATOR' || Settings.v.readMode === 'single') return 1; const same = Object.keys(p.cast).filter((r) => p.cast[r].gender === c.gender); const v = (BASE[c.age] || 1) + SPREAD[Math.max(0, same.indexOf(role)) % SPREAD.length]; return Math.max(0.9, Math.min(1.1, +v.toFixed(3))); };
+  Cast.speedApply = (p, role, x) => { const s = Cast.speedFor(p, role); return Math.abs(s - 1) < 0.01 ? x : AudioProc.wsola(x, s); };
+  // Pemilihan suara: jarak terukur jadi pertimbangan utama, usia hanya bonus kecil
+  const P0 = Cast.pick;
+  Cast.pick = function (pool, used, age) {
+    const st = Settings.v.voiceStats || {}; const meta = Settings.v.voiceMeta || {}; const cands = pool.filter((x) => !used.has(x)); if (!cands.length) return pool[0];
+    const us = [...used].map((u) => st[u]).filter(Boolean); const known = cands.filter((c) => st[c]); if (!us.length || !known.length) return P0.call(this, pool, used, age);
+    const want = (age === 'remaja' || age === 'muda') ? ['high', 'medium', 'low'] : age === 'tua' ? ['low', 'medium', 'high'] : ['medium', 'low', 'high']; let pick = known[0], bs = -1;
+    for (const c of known) { const dmin = Math.min(...us.map((u) => { const d = Compare.dist(st[c], u); return Math.max(d.st / 2, d.cd / 0.2); })); const pref = meta[c] && meta[c].pitch ? (2 - want.indexOf(meta[c].pitch)) * 0.15 : 0; if (dmin + pref > bs) { bs = dmin + pref; pick = c; } }
+    return pick;
+  };
+  // 3) Buka kunci audio di HP: putar hening sekali saat tombol ditekan (gerakan pengguna), supaya audio berikutnya boleh diputar otomatis
+  const SIL = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const unlock = () => document.querySelectorAll('audio').forEach((a) => { if (a.__u) return; a.__u = 1; const k = a.getAttribute('src'); const back = () => { a.muted = false; if (a.getAttribute('src') === SIL) { if (k) a.setAttribute('src', k); else a.removeAttribute('src'); } }; try { a.muted = true; a.src = SIL; const pr = a.play(); if (pr && pr.then) pr.then(() => { a.pause(); back(); }).catch(back); else back(); } catch (e) { back(); } });
+  ['audition', 'cmpRun', 'cmpPlay', 'previewVoice', 'previewFirst', 'previewScene', 'castTest', 'duetTest', 'playLine', 'fetchVoiceMeta'].forEach((n) => { const f = UI.actions[n]; if (f) UI.actions[n] = function (...a) { unlock(); return f.apply(this, a); }; });
+})();
 </script>
 </body></html>
