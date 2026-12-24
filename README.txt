@@ -24,6 +24,13 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.3 — SUARA ASLI, SESUAI PILIHAN
+- Suara tidak lagi diubah nada/temponya setelah dibuat Google (penyebab suara seperti robot).
+- Satu karakter = satu suara Gemini + satu gaya pendek, sama di tombol contoh, Generate, dan Dubbing.
+- Preset gaya hanya mengubah cara bercerita dan jeda; suara yang dipilih tidak diganti.
+- Perancangan suara otomatis (Voice design) dilepas agar hasil bisa diprediksi. Suara bawaan Gemini tidak ada yang benar-benar suara anak kecil.
+- Kartu status hasil, bunyi dan notifikasi saat selesai, serta kotak Mode hemat di Audio Studio.
+
 VERSI 1.2.2
 - Dihapus: kartu "Uji kemiripan suara" (berisi nama suara lama), pengukur nada semua suara, dialog dubbing lama, preset gaya lama, dan kode lain yang sudah tergantikan.
 - Diperbaiki: di HP, contoh suara karakter bisa gagal terputar otomatis.
