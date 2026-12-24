@@ -24,6 +24,10 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.2.2
+- Dihapus: kartu "Uji kemiripan suara" (berisi nama suara lama), pengukur nada semua suara, dialog dubbing lama, preset gaya lama, dan kode lain yang sudah tergantikan.
+- Diperbaiki: di HP, contoh suara karakter bisa gagal terputar otomatis.
+
 VERSI 1.2.1
 - Daftar "Pilih karakter suara" dan pilihan suara pemeran sekarang berisi karakter (menggantikan nama suara lama). Kartu dan tombol tambahan dihapus.
 - Narator ikut nada dan tempo karakter yang dipilih.
