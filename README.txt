@@ -24,8 +24,12 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.2.1
+- Daftar "Pilih karakter suara" dan pilihan suara pemeran sekarang berisi karakter (menggantikan nama suara lama). Kartu dan tombol tambahan dihapus.
+- Narator ikut nada dan tempo karakter yang dipilih.
+
 VERSI 1.2 — KARAKTER SUARA, GAYA CERITA, DUBBING DUA VERSI
-- 20 karakter suara (anak, remaja, Gen Z Jaksel, bapak, ibu, kakek, nenek, pendongeng, iklan, berita, informasi) dipilih otomatis dari nama tokoh, bisa diganti. "Buat suara khas" memakai Gemini Voice design (model 3.8).
+- 20 karakter suara (anak, remaja, Gen Z Jaksel, bapak, ibu, kakek, nenek, pendongeng, iklan, berita, informasi) dipilih otomatis dari nama tokoh, bisa diganti. Suara khas dirancang lewat Gemini Voice design saat contoh diputar (model 3.8).
 - 21 gaya cerita dan 4 contoh naskah (dialog, dongeng, iklan, berita).
 - Dubbing: satu tombol menghasilkan versi Indonesia dan versi bahasa pilihan; naskah di editor tidak diubah. Instruksi "Indonesia" tidak lagi ikut ke suara bahasa lain.
 - Perkiraan sisa batas API dan menit audio (Google tidak menyediakan angka sisa kuota).

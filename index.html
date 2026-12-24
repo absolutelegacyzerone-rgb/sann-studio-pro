@@ -531,9 +531,9 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
         <div class="row" style="margin-top:8px"><button class="btn sm" data-act="castAuto">Atur ulang otomatis</button><span class="muted small">Tiap tokoh memakai satu suara tetap di seluruh episode. Ubah suara/jenis kelamin bila kurang cocok, lalu tekan ▶ untuk mencoba dengan dialog aslinya.</span></div>
       </div>
       <div class="card" style="order:-1"><h3>Pilih karakter suara <span class="muted small" id="vCount"></span></h3>
-        <div class="row" id="vFilters" style="margin-bottom:8px"><button class="btn sm pri" data-act="vFilter" data-f2="all">Semua</button><button class="btn sm" data-act="vFilter" data-f2="P">Pria</button><button class="btn sm" data-act="vFilter" data-f2="W">Wanita</button><input type="search" id="vSearch" placeholder="Cari nama atau sifat (mis. tegas, hangat)" style="flex:1;min-width:150px" oninput="SANN.UI.renderVoices()"></div>
+        <div class="row" id="vFilters" style="margin-bottom:8px"><button class="btn sm pri" data-act="vFilter" data-f2="all">Semua</button><button class="btn sm" data-act="vFilter" data-f2="P">Pria</button><button class="btn sm" data-act="vFilter" data-f2="W">Wanita</button><input type="search" id="vSearch" placeholder="Cari karakter (mis. kakek, berita)" style="flex:1;min-width:150px" oninput="SANN.UI.renderVoices()"></div>
         <div class="voices" id="voiceGrid"></div>
-        <div class="muted small" style="margin-top:6px">Nama Indonesia hanyalah label tampilan; yang dikirim ke Gemini tetap suara bawaannya. Jenis kelamin adalah perkiraan berdasarkan kesan suara, bukan data resmi Google.</div>
+        <div class="muted small" style="margin-top:6px">Saat ▶ ditekan pertama kali, aplikasi meminta Gemini merancang suara khas karakter itu. Bila ditolak, dipakai suara Gemini bawaan yang diubah nada dan temponya.</div>
         <audio id="voicePlayer" controls class="hide"></audio></div>
     </section>
 
@@ -3205,7 +3205,7 @@ boot().then(() => { Sys.probe().then(() => UI.renderBanners()); });
   UI.actions.auditionStop = () => { stop = true; const a = $('#voicePlayer'); if (a) a.pause(); };
   UI.actions.audition = async () => {
     const p = App.project; Cast.ensure(p); const ok = await Sys.ensureKey(() => UI.actions.audition(), 'Audisi membutuhkan API key (1 permintaan per suara).'); if (!ok) return; stop = false;
-    const mode = $('#audSet').value; const R = mode === 'tokoh' ? rolesOf(p) : VOICES.map((v) => v[0]).filter((id) => vInfo(id).jk === (mode === 'pria' ? 'Pria' : 'Wanita')).map((id) => [vInfo(id).nama, id, 0]); $('#audSum').innerHTML = ''; const meta = Direction.useMeta(); const au = $('#voicePlayer'); const info = $('#audInfo');
+    const mode = $('#audSet').value; const R = mode === 'tokoh' ? rolesOf(p) : window.__chars(mode); $('#audSum').innerHTML = ''; const meta = Direction.useMeta(); const au = $('#voicePlayer'); const info = $('#audInfo');
     for (let i = 0; i < R.length && !stop; i++) {
       const [role, voice, pt] = R[i]; const nm = mode === 'tokoh' ? Screenplay.title(role) : role; let text = `Halo, aku ${nm}. Beginilah suaraku di dalam cerita ini.`;
       const rr = mode === 'tokoh' ? role : 'NARATOR'; let u = { role: rr, speaker: rr, kind: rr === 'NARATOR' ? 'narasi' : 'dialog', text, dir: '', beat: 0, emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' };
@@ -3760,7 +3760,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.2 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.2.1 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing bahasa lain: terjemahkan naskah dengan Gemini lalu buat proyek baru ---- */
@@ -3941,11 +3941,14 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   };
   const vf = Cast.voiceFor; Cast.voiceFor = function (p, role) { return useDesigned(p, role) || vf.call(this, p, role); };
   const auto = (p, role) => { const c = (p.cast || {})[role]; return role !== 'NARATOR' && Settings.v.readMode !== 'single' && c && !c.libApplied && F(c.arch) ? c : null; };
+  const narr = (p, role) => ((role === 'NARATOR' || Settings.v.readMode === 'single') && !useDesigned(p, 'NARATOR') ? F(p.narArch) : null);
   const pf = Cast.pitchFor; Cast.pitchFor = function (p, role) {
+    const n = narr(p, role); if (n) return n.pitch;
     const c = auto(p, role); if (!c) return pf.call(this, p, role); if (+c.pitch) return +c.pitch; if (useDesigned(p, role)) return 0;
     return Math.max(-4, Math.min(4, F(c.arch).pitch + [0, 1.2, -1.2, 2.4, -2.4][((c.archN || 1) - 1) % 5]));
   };
   const sf = Cast.speedFor; Cast.speedFor = function (p, role) {
+    const n = narr(p, role); if (n) return n.speed;
     const c = auto(p, role); if (!c) return sf.call(this, p, role); if (useDesigned(p, role)) return 1;
     return Math.max(0.82, Math.min(1.14, +(F(c.arch).speed + [0, 0.05, -0.04, 0.08, -0.06, 0.03][((c.archN || 1) - 1) % 6]).toFixed(3)));
   };
@@ -3981,11 +3984,13 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const opts = (cur, none) => `<option value="">${none}</option>` + Object.keys(A).map((k) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${A[k][0]}</option>`).join('');
   const setNarrator = (p, k) => { p.narArch = k; const a = F(k); if (a) { p.voice.name = a.voice; p.voice.presetId = null; } };
   const changed = () => { Storage.scheduleSave(); UI.renderCast(); UI.refreshStatuses(); Quota._pc.t = 0; UI.queueMaster(); };
+  // pilihan suara di daftar pemeran = karakter (menggantikan daftar nama suara lama)
   const rc = UI.renderCast; UI.renderCast = function () {
     rc.apply(this, arguments); const p = App.project;
     document.querySelectorAll('#castList .castrow').forEach((row) => {
-      const s = row.querySelector('[data-cast=voice]'); if (!s) return; const role = s.dataset.role; const cur = role === 'NARATOR' ? p.narArch : ((p.cast || {})[role] || {}).arch;
-      row.insertAdjacentHTML('beforeend', `<div class="castx"><span class="muted small">Karakter</span><select data-cast="arch" data-role="${esc(role)}">${opts(cur, 'Manual (pilih suara sendiri)')}</select>${useDesigned(p, role) ? '<span class="chip ok">suara khas</span>' : ''}</div>`);
+      const s = row.querySelector('select[data-cast=voice]'); if (!s) return; const role = s.dataset.role; const cur = role === 'NARATOR' ? p.narArch : ((p.cast || {})[role] || {}).arch;
+      const n = document.createElement('select'); n.dataset.cast = 'arch'; n.dataset.role = role; n.setAttribute('aria-label', 'Suara ' + role);
+      n.innerHTML = opts(cur, 'Suara tersimpan: ' + esc(vInfo(s.value).nama)); if (cur) n.querySelector('option[value=""]').remove(); s.replaceWith(n);
     });
   };
   $('#castList').addEventListener('change', (e) => {
@@ -3995,32 +4000,38 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     else if (c && (f === 'age' || f === 'gender')) { c.auto = true; c.arch = undefined; Cast.ensure(p); changed(); }
   });
 
-  // kartu pustaka karakter di tab Suara
-  const card = document.createElement('div'); card.className = 'card'; card.id = 'archCard'; card.setAttribute('data-vt', 'tokoh');
-  card.innerHTML = '<h3>🎭 Karakter suara</h3><div class="small muted">Tokoh otomatis mendapat karakter dari namanya (KAKEK, BU, PAK, ADIK, REPORTER…) dan bisa diganti di daftar pemeran. “Buat suara khas” meminta Gemini merancang suara baru untuk karakter itu (model 3.8, tersimpan di akun Google Anda, bisa memakai kuota). Tanpa itu dipakai suara bawaan yang diolah nada dan temponya.</div><div id="archList" style="margin-top:8px"></div>';
-  $('#castCard').insertAdjacentElement('beforebegin', card);
-  const draw = () => { $('#archList').innerHTML = Object.keys(A).map((k) => `<div class="row" style="gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)"><b class="grow" style="min-width:150px">${A[k][0]}</b>${designed(k) ? '<span class="chip ok">suara khas</span>' : ''}<button class="btn sm" data-act="archPlay" data-k="${k}">▶ Coba</button>${designed(k) ? `<button class="btn sm dng" data-act="archDrop" data-k="${k}">Lepas</button>` : `<button class="btn sm pri" data-act="archDesign" data-k="${k}">✨ Buat suara khas</button>`}</div>`).join(''); };
+  // daftar "Pilih karakter suara" berisi karakter (menggantikan 30 nama suara lama)
   const toPcm = (x) => { const o = new Int16Array(x.length); for (let i = 0; i < x.length; i++) o[i] = Math.max(-32768, Math.min(32767, Math.round(x[i] * 32767))); return o; };
+  const noDesign = new Set();
+  // Merancang suara khas lewat Gemini saat karakter pertama kali didengar; bila ditolak, pakai suara bawaan.
+  const design = async (a) => {
+    if (designed(a.k) || noDesign.has(a.k) || !Direction.useMeta()) return;
+    try {
+      const j = await Sys.request('/voices', { method: 'POST', timeout: 150000, body: { store: true, voice: { model: Settings.v.ttsModel, type: 'prompted', display_name: 'SANN ' + a.label, gender: a.g === 'W' ? 'female' : 'male', language_code: 'id-ID', prompted: { input: a.design } } } });
+      const v = j.voice || j; const id = String(v.id || v.name || '').replace(/^voices\//, ''); if (!/^voice_/.test(id)) throw new Error('tanpa ID suara');
+      Settings.v.designed = { ...(Settings.v.designed || {}), [a.k]: { id, kh: hash(Sys.key) } }; Settings.save();
+    } catch (e) { if (isAbort(e)) throw e; noDesign.add(a.k); Sys.log('warn', 'Suara khas ' + a.label + ' tidak bisa dibuat, memakai suara bawaan: ' + e.message); }
+  };
+  const drawVoices = () => {
+    const p = App.project; const flt = UI.vFilter || 'all'; const q = (($('#vSearch') || {}).value || '').trim().toLowerCase();
+    const list = Object.keys(A).map(F).filter((a) => (flt === 'all' || a.g === flt) && (!q || (a.label + ' ' + a.sample).toLowerCase().includes(q))).sort((a, b) => (a.k === p.narArch ? -1 : b.k === p.narArch ? 1 : 0));
+    $('#vCount').textContent = `${list.length} dari ${Object.keys(A).length} karakter`;
+    $('#voiceGrid').innerHTML = list.map((a) => { const on = a.k === p.narArch; return `<div class="vrow ${on ? 'act' : ''}"><div class="vmeta"><b>${esc(a.label)}</b> <span class="chip">${a.g === 'W' ? 'Wanita' : 'Pria'}</span><div class="muted small">“${esc(a.sample)}”</div></div><div class="vbtn"><button class="btn sm" data-act="previewVoice" data-v="${a.k}" title="Dengar contoh" aria-label="Dengar contoh ${esc(a.label)}"></button><button class="btn sm ${on ? '' : 'pri'}" data-act="pickVoice" data-v="${a.k}">${on ? 'Aktif ✓' : 'Pilih'}</button></div></div>`; }).join('') || '<div class="muted">Tidak ada suara yang cocok.</div>';
+    const a = F(p.narArch); if (a) $('#vActive').innerHTML = `<b>${esc(a.label)}</b> · ${a.g === 'W' ? 'Wanita' : 'Pria'}. Suara narator utama (tokoh punya suara sendiri di kartu “Pemeran suara tokoh”).`;
+  };
   Object.assign(UI.actions, {
-    async archPlay(el) {
-      if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const ok = await Sys.ensureKey(() => UI.actions.archPlay(el), 'Mencoba suara membutuhkan API key.'); if (!ok) return;
-      const a = F(el.dataset.k); const id = designed(a.k); const voice = id || a.voice; const meta = Direction.useMeta(); const style = id ? '' : a.style; el.classList.add('dis');
-      try { await UI.playSample($('#voicePlayer'), `arch|${Settings.v.ttsModel}|${a.k}|${voice}`, async () => { const r = await TTS.synth({ text: a.sample, style, voice, useMeta: meta }); if (id) return r; let x = AudioProc.pitch(AudioProc.toFloat(r.pcm), a.pitch); if (Math.abs(a.speed - 1) > 0.01) x = AudioProc.wsola(x, a.speed); return { pcm: toPcm(x), rate: r.rate }; }); }
-      catch (e) { if (!isAbort(e)) toast(e.message, 'err', 8000); } finally { el.classList.remove('dis'); }
-    },
-    async archDesign(el) {
-      if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const ok = await Sys.ensureKey(() => UI.actions.archDesign(el), 'Merancang suara membutuhkan API key.'); if (!ok) return;
-      if (!Direction.useMeta()) return toast('Suara khas hanya untuk model TTS 3.8 ke atas (atur di Settings → Model).', 'warn', 8000);
-      const a = F(el.dataset.k); el.classList.add('dis'); el.textContent = 'merancang…';
+    pickVoice(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); setNarrator(App.project, el.dataset.v); changed(); UI.renderVoices(); UI.renderStudio(); },
+    async previewVoice(el) {
+      if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const ok = await Sys.ensureKey(() => UI.actions.previewVoice(el), 'Pratinjau suara membutuhkan API key.'); if (!ok) return;
+      const a = F(el.dataset.v); el.classList.add('dis');
       try {
-        const j = await Sys.request('/voices', { method: 'POST', timeout: 150000, body: { store: true, voice: { model: Settings.v.ttsModel, type: 'prompted', display_name: 'SANN ' + a.label, gender: a.g === 'W' ? 'female' : 'male', language_code: 'id-ID', prompted: { input: a.design } } } });
-        const v = j.voice || j; const id = String(v.id || v.name || '').replace(/^voices\//, ''); if (!/^voice_/.test(id)) throw new Error('Google tidak mengembalikan ID suara.');
-        Settings.v.designed = { ...(Settings.v.designed || {}), [a.k]: { id, kh: hash(Sys.key) } }; Settings.save(); draw(); UI.renderCast(); UI.refreshStatuses(); toast('Suara khas “' + a.label + '” siap.', 'ok');
-        const s = v.sample_audio || v.sampleAudio; if (s && s.data) { const pl = $('#voicePlayer'); pl.src = 'data:' + (s.mime_type || s.mimeType || 'audio/wav') + ';base64,' + s.data; pl.classList.remove('hide'); pl.play().catch(() => {}); }
-      } catch (e) { draw(); toast('Gagal membuat suara khas: ' + e.message + ' Suara bawaan tetap bisa dipakai.', 'err', 9000); }
+        await design(a); const id = designed(a.k); const voice = id || a.voice; const style = id ? '' : a.style;
+        await UI.playSample($('#voicePlayer'), `arch|${Settings.v.ttsModel}|${a.k}|${voice}`, async () => { const r = await TTS.synth({ text: a.sample, style, voice, useMeta: Direction.useMeta() }); if (id) return r; let x = AudioProc.pitch(AudioProc.toFloat(r.pcm), a.pitch); if (Math.abs(a.speed - 1) > 0.01) x = AudioProc.wsola(x, a.speed); return { pcm: toPcm(x), rate: r.rate }; });
+        if (id) { UI.renderCast(); UI.refreshStatuses(); }
+      } catch (e) { if (!isAbort(e)) toast(e.message, 'err', 8000); } finally { el.classList.remove('dis'); }
     },
-    archDrop(el) { if (Gen.active) return; delete (Settings.v.designed || {})[el.dataset.k]; Settings.save(); draw(); UI.renderCast(); UI.refreshStatuses(); },
   });
+  window.__chars = (mode) => Object.keys(A).map(F).filter((a) => a.g === (mode === 'pria' ? 'P' : 'W')).map((a) => [a.label, a.voice, a.pitch]);
 
   /* ===== 2. GAYA CERITA ===== */
   // [nama, gaya (Indonesia), gaya (Inggris, untuk dubbing), tempo, jeda ms, karakter narator]
@@ -4152,7 +4163,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const qr = UI.actions.quotaReset; UI.actions.quotaReset = function () { Settings.v.exhausted = ''; qr.apply(this, arguments); paintQuota(); };
   const fm = UI.actions.fetchVoiceMeta; UI.actions.fetchVoiceMeta = async function () { if (rpd() && rpd() < 100 && !/Hentikan/.test($('[data-act=fetchVoiceMeta]').textContent) && !(await UI.ask('Mengukur semua suara memakai ±30 permintaan, lebih banyak dari batas harian Anda yang tercatat (' + rpd() + '). Tetap lanjut?'))) return; return fm.apply(this, arguments); };
 
-  const rv = UI.renderVoices; UI.renderVoices = function () { rv.apply(this, arguments); draw(); };
+  const rv = UI.renderVoices; UI.renderVoices = function () { rv.apply(this, arguments); drawVoices(); };
   const rs = UI.renderStudio; UI.renderStudio = function () { rs.apply(this, arguments); paint(); paintQuota(); if (UI._dubFor !== App.project.id) { UI._dubFor = App.project.id; $('#dub2Out').innerHTML = ''; $('#dub2Stat').textContent = ''; } };
   const rset = UI.renderSettings; UI.renderSettings = async function () { await rset.apply(this, arguments); paintQuota(); };
   const km = UI.openKeyModal; UI.openKeyModal = function () { km.apply(this, arguments); paintQuota(); };
