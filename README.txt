@@ -24,6 +24,12 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.4
+- Tombol Mode hemat dan Emosi otomatis di bawah Generate.
+- Saat membuat suara, hanya Batal yang bisa ditekan.
+- Keterangan dalam [ ] tidak dibaca; emosi di dalamnya dipakai sebagai gaya, keterangan kejadian hanya memicu efek suara yang cocok.
+- Emosi otomatis bawaan MATI, agar hasil Generate sama dengan saat suara dites. Preset gaya ditambahkan ke gaya karakter narator, tidak menggantikannya.
+
 VERSI 1.3 — SUARA ASLI, SESUAI PILIHAN
 - Suara tidak lagi diubah nada/temponya setelah dibuat Google (penyebab suara seperti robot).
 - Satu karakter = satu suara Gemini + satu gaya pendek, sama di tombol contoh, Generate, dan Dubbing.

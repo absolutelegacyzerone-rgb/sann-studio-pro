@@ -920,7 +920,7 @@ function newProject(title = 'Proyek baru') {
    Teks asli tidak pernah diubah: setiap blok hanya menunjuk rentang karakter di naskah.
    ============================================================ */
 const Screenplay = {
-  LABEL: /^([A-ZÀ-Ý][A-ZÀ-Ý0-9 ._'&\/-]{0,30}?)\s*(?:\(([^)]{0,200})\))?\s*:\s*(.*)$/,
+  LABEL: /^([A-ZÀ-Ý][A-ZÀ-Ý0-9 ._'&\/-]{0,30}?)\s*(?:[(\[]([^)\]]{0,200})[)\]])?\s*:\s*(.*)$/,
   Q: /^["“„]/,
   PALETTE: ['#8b5cf6', '#4f8cff', '#34d399', '#fbbf24', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9', '#94a3b8'],
   /* arahan dalam kurung (Indonesia) → emosi + catatan akting (Inggris, untuk model TTS) */
@@ -1039,7 +1039,7 @@ const Screenplay = {
     if (c.kind === 'title') { emo = 'Serious'; del = 'announcing the episode title like a trailer voice'; }
     return { emotion: emo || (isN ? e.emotion : 'Neutral'), intensity: it || (isN ? e.intensity : 3), delivery: del || (isN ? e.delivery : ''), pace: pace || (isN ? e.pace : 'normal') };
   },
-  CUE: /\[[^\]]{1,80}\]|\{[^}]{1,80}\}|<[^>]{1,60}>|\((?:[^()]{0,60}(?:jeda|berbisik|bisik|pelan|tertawa|terkekeh|menghela|misterius|dramatis|hening|batuk|menarik napas)[^()]{0,60})\)/gi,
+  CUE: /\[[^\]\n]{1,300}\]|\{[^}\n]{1,300}\}|<[^>]{1,60}>|\((?:[^()]{0,60}(?:jeda|berbisik|bisik|pelan|tertawa|terkekeh|menghela|misterius|dramatis|hening|batuk|menarik napas)[^()]{0,60})\)/gi,
   /** Arahan sisipan seperti [jeda, misterius] → TIDAK dibacakan; jadi instruksi gaya + jeda. */
   extractCues(raw) {
     const t = String(raw); const rx = new RegExp(this.CUE.source, 'gi'); const m = []; let r;
@@ -1064,7 +1064,7 @@ const Screenplay = {
       const c = this.classify(bl);
       if (!c.read) { if (bl.kind === 'visual' || bl.kind === 'onscreen') beat++; continue; }
       const ex = this.extractCues(c.text); const text = this.speakable(ex.text); if (!/[A-Za-zÀ-ÿ0-9]/.test(text)) continue;
-      const bl2 = { ...bl, text, dir: [bl.dir, ...ex.cues].filter(Boolean).join(', ') };
+      const bl2 = { ...bl, text, dir: [bl.dir, ...ex.cues].filter(Boolean).join(', ') }; if (ex.cues.length) sf = sf.concat(ex.cues);
       out.push({ id: 'u' + out.length, uid: hash(c.role + '|' + text).slice(0, 6), role: single ? 'NARATOR' : c.role, speaker: c.role, kind: c.kind, text, dir: bl2.dir, beat, padBefore: ex.padB, padAfter: ex.padA, sfx: sf.length ? sf : undefined, ...this.perform(bl2, c, e) }); beat = 0; sf = [];
     }
     if (sf.length && out.length) out[out.length - 1].sfxAfter = sf;
@@ -1077,8 +1077,9 @@ const Screenplay = {
   sceneUtterances(p, s) {
     const e = Direction.effective(s, p); const P = this.parse(p.script);
     if (P.format !== 'screenplay' || Settings.v.readMode === 'raw') {
-      const t = Settings.v.readMode === 'raw' ? s.text : Pron.narrate(s.text);
-      return t.trim() ? [{ id: 'u0', role: 'NARATOR', speaker: 'NARATOR', kind: 'narasi', text: t, dir: '', beat: 0, emotion: e.emotion, intensity: e.intensity, delivery: e.delivery, pace: e.pace }] : [];
+      const ex = this.extractCues(Settings.v.readMode === 'raw' ? s.text : Pron.narrate(s.text)); const t = ex.text; const dir = ex.cues.join(', ');
+      const fx = dir ? this.perform({ text: t, dir }, { role: 'NARATOR', kind: 'narasi' }, e) : e;
+      return t.trim() ? [{ id: 'u0', role: 'NARATOR', speaker: 'NARATOR', kind: 'narasi', text: t, dir, beat: 0, sfx: ex.cues.length ? ex.cues : undefined, emotion: fx.emotion, intensity: fx.intensity, delivery: fx.delivery, pace: fx.pace }] : [];
     }
     const [a, b] = this.range(p, s); const out = this.utterancesIn(P, a, b, e); const ov = s.lineOv || {}; out.forEach((u) => { const o = ov[u.uid]; if (o) { if (o.emotion) { u.emotion = o.emotion; u.ovEmo = true; u.delivery = ''; } if (o.delivery) u.delivery = o.delivery; } }); return out;
   },
@@ -1429,7 +1430,7 @@ const Direction = {
   uttStyle(u, p) {
     const SH = { Neutral: '', Happy: 'cheerful', Sad: 'sad', Angry: 'angry', Fearful: 'fearful', Curious: 'curious', Suspenseful: 'tense', Mysterious: 'mysterious', Emotional: 'emotional', Excited: 'excited', Whispering: 'whispering', Serious: 'serious' };
     const role = Settings.v.readMode === 'single' ? 'NARATOR' : u.speaker;
-    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 120)];
+    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 160)];
     if (u.dir && u.delivery && !u.ovEmo) bits.push(String(u.delivery).split(/\s+/).slice(0, 8).join(' '));
     else bits.push(SH[EmotionIntel.valid(u.emotion)] || '');
     if (u.pace === 'slow') bits.push('slowly'); else if (u.pace === 'fast') bits.push('a bit faster');
@@ -2123,7 +2124,7 @@ const UI = {
   renderStudio() {
     const p = App.project; $$('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === p.mode));
     { const vi = vInfo(p.voice.name); $('#voicePill').innerHTML = `Narator: <b>${esc(vi.nama)}</b> · ${esc(vi.jk)}, ${esc(vi.sifat)}`; }
-    $('#modeHint').textContent = p.mode === 'auto' ? 'AUTO (cepat & konsisten): emosi, intensitas, gaya, tempo, dan jeda sudah diisi dari analisis; Anda cukup menyetujui atau menimpa seperlunya (ditandai override). Suara dipakai asli dari Gemini tanpa diolah.' : 'PRO (kendali penuh): semua kontrol AUTO ditambah kecepatan & nada (DSP lokal) per scene untuk memoles ritme dan karakter. Nilai awal tetap dari AI; yang Anda ubah ditandai override.';
+    $('#modeHint').textContent = p.mode === 'auto' ? 'AUTO (cepat & konsisten): jeda diisi dari analisis; emosi analisis hanya dipakai bila Emosi otomatis HIDUP. Anda bisa menimpa per scene atau per baris. Suara dipakai asli dari Gemini tanpa diolah.' : 'PRO (kendali penuh): semua kontrol AUTO ditambah kecepatan & nada (DSP lokal) per scene untuk memoles ritme dan karakter. Nilai awal tetap dari AI; yang Anda ubah ditandai override.';
     const list = $('#sceneList');
     if (!p.scenes.length) { list.innerHTML = '<div class="card muted">Belum ada scene. Tempel naskah di Script Editor lalu jalankan <b>Analisis Cerita</b>.</div>'; this.renderMaster(); return; }
     const meta = Direction.useMeta();
@@ -2271,8 +2272,8 @@ UI.actions = {
   async castTest(el) {
     if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const p = App.project; const role = el.dataset.role; const P = Screenplay.parse(p.script); const b = P.blocks.find((x) => x.kind === 'dialog' && x.role === role);
     const ok = await Sys.ensureKey(() => UI.actions.castTest(el), 'Pratinjau suara membutuhkan API key.'); if (!ok) return;
-    const c = b ? Screenplay.classify(b) : { role, kind: role === 'NARATOR' ? 'narasi' : 'dialog', text: SAMPLE_ID }; const full = Pron.replace(Screenplay.speakable(c.text || SAMPLE_ID), p); const cutI = full.length > 90 ? full.slice(0, 90).search(/[.!?…](?=[^.!?…]*$)/) : -1; const text = full.length <= 90 ? full : full.slice(0, cutI > 30 ? cutI + 1 : 90);
-    const u = { role, speaker: role, kind: c.kind, text, dir: b ? b.dir : '', beat: 0, ...Screenplay.perform(b || { text, dir: '' }, c, { emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' }) };
+    const c = b ? Screenplay.classify(b) : { role, kind: role === 'NARATOR' ? 'narasi' : 'dialog', text: SAMPLE_ID }; const ex = Screenplay.extractCues(c.text || SAMPLE_ID); const full = Pron.replace(Screenplay.speakable(ex.text || SAMPLE_ID), p); const cutI = full.length > 90 ? full.slice(0, 90).search(/[.!?…](?=[^.!?…]*$)/) : -1; const text = full.length <= 90 ? full : full.slice(0, cutI > 30 ? cutI + 1 : 90);
+    const u = { role, speaker: role, kind: c.kind, text, dir: [b && b.dir, ...ex.cues].filter(Boolean).join(', '), beat: 0, ...Screenplay.perform({ text, dir: [b && b.dir, ...ex.cues].filter(Boolean).join(', ') }, c, { emotion: 'Neutral', intensity: 3, delivery: '', pace: 'normal' }) };
     const meta = Direction.useMeta(); const voice = Cast.voiceFor(p, role); const style = Direction.uttStyle(u, p, !meta); el.classList.add('dis');
     try { await UI.playSample($('#voicePlayer'), `cast|${Settings.v.ttsModel}|${voice}|${hash(style + text)}`, () => TTS.synth({ text, style: meta ? style : style.replace(/; /g, ', '), voice, useMeta: meta })); }
     catch (e) { if (!isAbort(e)) toast(e.message, 'err', 7000); } finally { el.classList.remove('dis'); }
@@ -3621,7 +3622,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     t('8 tokoh pria mendapat 8 suara berbeda', () => { const p = newProject('x'); p.script = 'VISUAL: x\n' + 'ABC DEF GHI JKL MNO PQR STU VWX'.split(' ').map((n) => n + ': "Halo ' + n + '."').join('\n'); Cast.ensure(p); const v = Object.values(p.cast).filter((c) => c.gender === 'P').map((c) => c.voice); return { ok: v.length >= 2 && new Set(v).size === v.length, d: v.length + ' pria, ' + new Set(v).size + ' unik' }; });
     t('Kunci audio berubah mengikuti take', () => { const p = newProject('x'); p.script = 'VISUAL: x\nAAA: "Satu."'; Cast.ensure(p); const u = { uid: 'z1', role: 'AAA', text: 'Satu.' }; const k0 = Gen.lineKey(p, u).key; p.takes = { z1: { cur: 2, max: 2 } }; const k2 = Gen.lineKey(p, u).key; return { ok: k2 === k0 + '_t2' && k0.startsWith('u_'), d: k0 + ' → ' + k2 }; });
     t('Perpustakaan tokoh memakai suara tersimpan di proyek baru', () => { const keep = Settings.v.charLib; Settings.v.charLib = { RIN: { gender: 'P', age: 'muda', voice: 'Schedar', style: 's', pitch: 1.5 } }; try { const p = newProject('x'); p.script = 'VISUAL: x\nRIN: "Halo."'; Cast.ensure(p); return { ok: p.cast.RIN.voice === 'Schedar' }; } finally { Settings.v.charLib = keep; } });
-    t('Emosi lokal: sapaan ramah → Happy, desakan waktu bukan Excited', () => { const f = (text) => Screenplay.perform({ text, dir: '', start: 0, end: text.length, kind: 'dialog' }, { role: 'MAYA', kind: 'dialog' }, { emotion: 'Neutral', intensity: 3 }); const a = f('Selamat datang, silakan duduk.'); const b = f('Kita tidak punya waktu lagi!'); return { ok: a.emotion === 'Happy' && b.emotion === 'Serious', d: a.emotion + ' / ' + b.emotion }; });
+    t('Emosi lokal: sapaan ramah → Happy, desakan waktu bukan Excited', () => { const keep = Settings.v.autoEmo; Settings.v.autoEmo = 1; try { const f = (text) => Screenplay.perform({ text, dir: '', start: 0, end: text.length, kind: 'dialog' }, { role: 'MAYA', kind: 'dialog' }, { emotion: 'Neutral', intensity: 3 }); const a = f('Selamat datang, silakan duduk.'); const b = f('Kita tidak punya waktu lagi!'); return { ok: a.emotion === 'Happy' && b.emotion === 'Serious', d: a.emotion + ' / ' + b.emotion }; } finally { Settings.v.autoEmo = keep; } });
     t('Pergeseran nada +3 st: durasi tetap, frekuensi naik ±19%', () => { const x = sine(200, 1); const y = AudioProc.pitch(x, 3); const r = zc(y, 24000) / zc(x, 24000); return { ok: Math.abs(y.length - x.length) <= 2 && Math.abs(r - 1.189) < 0.08, d: 'rasio ' + r.toFixed(3) }; });
     t('Tab Suara: setiap kartu punya kelompok tab', () => { const kids = [...document.querySelector('#v-voices').children].filter((c) => !c.classList.contains('vtabs')); return { ok: kids.every((c) => c.dataset.vt), d: kids.length + ' kartu' }; });
     t('Setelan: tiap kartu punya tab dan hanya satu tab tampil sekaligus', () => { const sv = document.querySelector('#v-settings'); const kids = [...sv.children].filter((c) => !c.classList.contains('stabs')); return { ok: kids.length >= 8 && kids.every((c) => c.dataset.st) && ['api', 'audio', 'data', 'diag'].every((k) => kids.some((c) => c.dataset.st === k)), d: kids.length + ' kartu' }; });
@@ -3658,7 +3659,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.3 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.4 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3772,7 +3773,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     return ch;
   };
   const st = Cast.styleFor; Cast.styleFor = function (p, role) {
-    if (role === 'NARATOR') { const pr = PRE[p.preset]; const base = String(p.voice.baseStyle || ''); if (pr && base === pr[1]) return pr[2]; const a = F(p.narArch); return base || (a ? a.style : ''); }
+    if (role === 'NARATOR') { const pr = PRE[p.preset]; const base = String(p.voice.baseStyle || ''); const a = F(p.narArch); return [a && a.style, pr && base === pr[1] ? pr[2] : base].filter(Boolean).join('; '); }
     const c = (p.cast || {})[role]; if (!c || c.libApplied || !F(c.arch)) return st.call(this, p, role);
     return c.styleEdited ? c.style : F(c.arch).style;
   };
@@ -3883,7 +3884,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       if (busy || Gen.active) return toast('Proses sedang berjalan.', 'warn'); UI.readScript(); const p = App.project; const lang = $('#dub2Lang').value;
       if (!p.script.trim()) return say('Naskah masih kosong. Isi dulu di Script Editor.', true);
       const ok = await Sys.ensureKey(() => UI.actions.dub2Run(), 'Dubbing membutuhkan API key Gemini.'); if (!ok) return;
-      busy = true; $('#dub2Out').innerHTML = '';
+      busy = true; window.__dubBusy = true; window.__dubCancel = false; $('#dub2Out').innerHTML = '';
       try {
         if (!p.scenes.length || p.analyzedHash !== hash(p.script)) { await Storage.clearSceneAudio(p.id); await analyzeQuiet(p); await Storage.saveProject(p); UI.renderStudio(); }
         say('1/3 Membuat versi Indonesia…'); await Gen.start(Gen.allIds(), { label: 'Versi Indonesia', resume: () => UI.actions.dub2Run() });
@@ -3895,6 +3896,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
           const out = []; for (const ch of window.__dub.chunks(o.segs)) { const tr = await window.__dub.ask(ch.map((k) => o.segs[k].text), lang); ch.forEach((k, j) => { out[k] = tr[j]; }); }
           if (SCRIPT_RX[lang] && out.filter((t) => SCRIPT_RX[lang].test(t)).length < out.length * 0.6) throw new Error('Terjemahan tidak keluar dalam bahasa ' + LANGS[lang][0] + '. Coba lagi.');
           np = Object.assign(JSON.parse(JSON.stringify(p)), { id, lang, dubOf: p.id, hidden: true, srcHash, title: p.title + ' (' + LANGS[lang][0] + ')', script: window.__dub.rebuild(o.lines, o.segs, out, lang), pron: [], takes: {}, lineQc: {}, versions: [], checkpoint: null, translated: out });
+          if (window.__dubCancel) return say('Dibatalkan.');
           await analyzeQuiet(np);
         } else np = Object.assign(np, JSON.parse(JSON.stringify({ voice: p.voice, defaults: p.defaults, cast: p.cast, narArch: p.narArch || '', preset: p.preset || '' })));
         // emosi & pengaturan scene mengikuti versi Indonesia
@@ -3907,7 +3909,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
         $('#dub2Out').insertAdjacentHTML('beforeend', `<details class="small" style="margin-top:10px"><summary>Lihat terjemahan yang dibacakan (${esc(LANGS[lang][0])})</summary><div style="white-space:pre-wrap">${esc((np.translated || []).join('\n'))}</div></details>`);
         say('Selesai. Dua versi audio ada di bawah.');
       } catch (e) { if (isAbort(e)) say('Dibatalkan.'); else { say(e.message || String(e), true); Sys.log('err', 'Dubbing: ' + e.message); } }
-      finally { busy = false; paintQuota(); }
+      finally { busy = false; window.__dubBusy = false; paintQuota(); }
     },
   });
   const lp = Storage.listProjects; Storage.listProjects = async function () { return (await lp.call(this)).filter((p) => !p.hidden); };
@@ -3969,13 +3971,16 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   };
 
   const anchor = $('#genBox');
-  anchor.insertAdjacentHTML('beforebegin', '<div id="genStatus" role="status" aria-live="polite" style="margin-top:12px"></div><label class="row small" style="gap:8px;margin-top:8px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="duetQuick" style="width:auto;margin-top:3px"><span><b>Mode hemat kuota API: <span id="duetState">MATI</span></b> (ketuk untuk ubah). gabung sampai 4 baris dalam 1 permintaan. Matikan bila suara tidak sesuai pilihan.</span></label>');
-  $('#duetQuick').addEventListener('change', (e) => {
-    if (Gen.active) { e.target.checked = !!Settings.v.duet; return toast('Tunggu generasi selesai.', 'warn'); }
-    Settings.v.duet = e.target.checked ? 1 : 0; if (Settings.v.duet) { const ok = { ...(Settings.v.duetOk || {}) }; delete ok[Settings.v.ttsModel]; Settings.v.duetOk = ok; Settings.v.duetSoft = 0; }
-    Settings.save(); const s = $('#stDuet'); if (s) s.value = String(Settings.v.duet); paint(); Quota._pc.t = 0; Quota._ec = null; UI.renderQuota(); toast(Settings.v.duet ? 'Mode hemat hidup.' : 'Mode hemat mati: 1 baris = 1 permintaan (suara paling sesuai).', 'ok');
+  anchor.insertAdjacentHTML('beforebegin', '<div id="genStatus" role="status" aria-live="polite" style="margin-top:12px"></div><div style="display:grid;gap:8px;margin-top:8px"><button type="button" class="btn" id="duetBtn" style="width:100%;white-space:normal;text-align:left"></button><button type="button" class="btn" id="emoBtn" style="width:100%;white-space:normal;text-align:left"></button><div class="small muted">Versi 1.4</div></div>');
+  $('#duetBtn').addEventListener('click', () => {
+    if (Gen.active) return toast('Tunggu generasi selesai.', 'warn');
+    Settings.v.duet = Settings.v.duet ? 0 : 1; if (Settings.v.duet) { const ok = { ...(Settings.v.duetOk || {}) }; delete ok[Settings.v.ttsModel]; Settings.v.duetOk = ok; Settings.v.duetSoft = 0; }
+    Settings.save(); const s = $('#stDuet'); if (s) s.value = String(Settings.v.duet); paint(); Quota._pc.t = 0; Quota._ec = null; UI.renderQuota(); toast(Settings.v.duet ? 'Mode hemat hidup.' : 'Mode hemat mati: 1 baris = 1 permintaan.', 'ok');
   });
-
+  $('#emoBtn').addEventListener('click', () => {
+    if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); Settings.v.autoEmo = Settings.v.autoEmo ? 0 : 1; Settings.save(); Quota._pc.t = 0; UI.renderStudio(); UI.refreshStatuses();
+    toast(Settings.v.autoEmo ? 'Emosi otomatis dari analisis dipakai.' : 'Emosi otomatis mati: suara seperti saat dites.', 'ok');
+  });
   const state = (p) => {
     if (!p.scenes.length) return ['info', 'Belum ada audio. Tekan <b>Analisis Cerita</b> di Script Editor, lalu Generate.'];
     if (p.analyzedHash !== hash(p.script)) return ['warn', '⚠️ Naskah berubah. Jalankan <b>Analisis Cerita</b> lagi, lalu Generate.'];
@@ -3988,7 +3993,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; $('#duetQuick').checked = !!Settings.v.duet; $('#duetState').textContent = Settings.v.duet ? 'HIDUP' : 'MATI';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; $('#duetBtn').innerHTML = '💰 <b>Mode hemat kuota: ' + (Settings.v.duet ? 'HIDUP' : 'MATI') + '</b><br><span class="small muted">Ketuk untuk ' + (Settings.v.duet ? 'mematikan' : 'menghidupkan') + '. Gabung sampai 4 baris per permintaan.</span>'; $('#emoBtn').innerHTML = '🎭 <b>Emosi otomatis: ' + (Settings.v.autoEmo ? 'HIDUP' : 'MATI') + '</b><br><span class="small muted">' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut mengubah suara.' : 'Suara sama seperti saat dites. Emosi hanya dari [ ] di naskah atau pilihan Anda.') + '</span>';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4014,6 +4019,40 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   ['genAll', 'genMissing', 'genEpisode', 'dub2Run', 'regenScene', 'regenLine', 'preview'].forEach((n) => { const f = UI.actions[n]; if (f) UI.actions[n] = function (...a) { arm(); return f.apply(this, a); }; });
   document.addEventListener('click', (e) => { if (e.target.closest('#btnGenAll, #btnGenMissing, [data-act^="gen"], [data-act="dub2Run"]')) arm(); }, true);
   paint();
+})();
+</script>
+<script>
+/* ---- SANN 1.4: keterangan [ ] jadi arahan, emosi otomatis bisa dimatikan, layar terkunci saat generate ---- */
+(() => {
+  const CUES = [[/sedih|pilu|duka|kecewa|menyesal/, 'Sad'], [/marah|kesal|emosi tinggi|jengkel/, 'Angry'], [/takut|cemas|gugup|panik|ngeri/, 'Fearful'], [/penasaran|heran|bingung|bertanya/, 'Curious'], [/tegang|waspada/, 'Suspenseful'], [/misterius|seram|mencekam/, 'Mysterious'], [/haru|terharu|emosional|dramatis/, 'Emotional'], [/semangat|antusias|girang/, 'Excited'], [/bisik|bergumam|lirih/, 'Whispering'], [/serius|tegas/, 'Serious'], [/senang|gembira|bahagia|ceria|tersenyum|tertawa|terkekeh/, 'Happy'], [/netral|datar|tenang|santai|biasa/, 'Neutral']];
+  const P0 = Screenplay.perform;
+  Screenplay.perform = function (bl, c, e) {
+    const dir = String(bl.dir || '').toLowerCase(); const hit = dir && CUES.find((x) => x[0].test(dir));
+    // keterangan yang ditulis di naskah selalu dipakai; keterangan kejadian (mis. suara pintu) tidak dikirim sebagai gaya
+    if (hit) return { emotion: hit[1], intensity: 3, delivery: '', pace: /pelan|lambat/.test(dir) ? 'slow' : /cepat|buru/.test(dir) ? 'fast' : 'normal' };
+    const known = dir && this.DIRMAP.find((x) => x[0].test(dir)); if (known) return P0.call(this, bl, c, e);
+    if (Settings.v.autoEmo) { const r = P0.call(this, { ...bl, dir: '' }, c, e); return r; }
+    const n = c.role === 'NARATOR'; return { emotion: n ? e.emotion : 'Neutral', intensity: n ? e.intensity : 3, delivery: n ? e.delivery : '', pace: /pelan|lambat/.test(dir) ? 'slow' : /cepat|buru/.test(dir) ? 'fast' : n ? e.pace : 'normal' };
+  };
+  const EF = Direction.effective;
+  Direction.effective = function (scene, project, ...a) { return EF.call(this, Settings.v.autoEmo ? scene : { ...scene, ai: { ...(scene.ai || {}), emotion: undefined, intensity: undefined, delivery: undefined, pace: undefined } }, project, ...a); };
+
+  /* kunci layar: selama membuat suara hanya Batal yang bisa ditekan */
+  const busy = () => Gen.active || !!window.__dubBusy;
+  document.head.insertAdjacentHTML('beforeend', '<style>body.gen-busy button:not(#lockCancel):not(#btnCancel),body.gen-busy select,body.gen-busy input,body.gen-busy textarea,body.gen-busy [data-view],body.gen-busy [data-go],body.gen-busy label{opacity:.4;cursor:not-allowed}body.gen-busy .modal button,body.gen-busy .modal input,body.gen-busy .modal label{opacity:1;cursor:auto}#lockBar{position:fixed;left:12px;right:12px;bottom:72px;z-index:9999;display:none;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:#0f172a;border:2px solid #22d3ee;color:#fff}body.gen-busy #lockBar{display:flex}</style>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="lockBar" role="status"><span>⏳ Sedang membuat suara…</span><button type="button" class="btn" id="lockCancel">Batal</button></div>');
+  const cancel = () => { if (window.__dubBusy) window.__dubCancel = true; Gen.cancel(); };
+  window.addEventListener('click', (e) => {
+    const t = e.target; if (!e.isTrusted || !busy() || !t.closest) return;
+    if (t.closest('#lockCancel, #btnCancel')) { e.preventDefault(); e.stopImmediatePropagation(); cancel(); return; }
+    if (t.closest('.modal, audio') || !t.closest('button, a, input, select, textarea, label, summary, [data-act], [data-go], [data-view], [data-cast], [data-f]')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); toast('Sedang membuat suara. Tunggu selesai, atau tekan Batal.', 'warn', 2500);
+  }, true);
+  window.addEventListener('keydown', (e) => { if (busy() && (e.altKey || e.target.closest && e.target.closest('input, textarea, select'))) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  const tick = () => { const b = busy(); document.body.classList.toggle('gen-busy', b); if (b && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.closest('.modal')) document.activeElement.blur(); };
+  setInterval(tick, 200);
+  const gu = UI.genUpdate; UI.genUpdate = function () { gu.apply(this, arguments); tick(); };
+  if (App.project) UI.renderAll();
 })();
 </script>
 <script>
