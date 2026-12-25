@@ -24,6 +24,12 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.5
+- Audio Studio berurutan: 1. Suara tiap tokoh, 2. Gaya cerita, 3. Buat suara.
+- Gaya cerita berlaku untuk semua suara; ketuk lagi untuk melepas.
+- AUTO/PRO Director, geser kecepatan/nada, dan kontrol emosi per scene dihapus.
+- Mode hemat dan Emosi otomatis berbentuk chip ON/OFF.
+
 VERSI 1.4
 - Tombol Mode hemat dan Emosi otomatis di bawah Generate.
 - Saat membuat suara, hanya Batal yang bisa ditekan.

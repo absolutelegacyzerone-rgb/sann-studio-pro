@@ -396,7 +396,7 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
           <div class="eyebrow"><i></i>Command Center</div>
           <h1 class="hero-title">SANN NINESIX<small>STUDIO DIRECTOR PRO</small></h1><div class="hero-by">By Iksan Maulana</div>
           <div class="hero-sub">Ubah naskah skenario animasi menjadi narasi multi-suara dengan Gemini TTS: pembagian peran otomatis, suara tiap tokoh, ekspor siap animator.</div>
-          <div class="row hero-chips"><span class="chip" id="hChipProj"></span><span class="chip" id="hChipMode"></span><span class="chip" id="hChipApi"></span></div>
+          <div class="row hero-chips"><span class="chip" id="hChipProj"></span><span class="chip" id="hChipApi"></span></div>
           <div class="row acts"><button class="btn pri big" data-act="nextStep" id="nextBtn" title="Alt+N"></button><button class="btn" data-act="newProject">Proyek baru</button></div>
           <div class="small muted" id="nextHint" style="margin-top:10px"></div>
         </div>
@@ -448,7 +448,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
     <section class="view" id="v-studio">
       <div class="card">
         <div class="row sp">
-          <div class="seg" id="modeSeg"><button data-mode="auto" title="AI memilih emosi, tempo & jeda; kecepatan/nada seragam">AUTO Director</button><button data-mode="pro" title="Semua kontrol manual, termasuk kecepatan & nada per scene">PRO Director</button></div>
           <span class="pill" id="voicePill"></span>
           <span class="grow"></span>
           <button class="btn" data-act="previewFirst">Preview suara</button>
@@ -460,7 +459,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
           <div class="row sp small"><span id="genLabel"></span><span id="genCount" class="muted"></span></div>
           <div class="bar" style="margin-top:6px"><i id="genBar"></i></div>
         </div>
-        <div class="small muted" id="modeHint" style="margin-top:10px"></div>
         <div style="margin-top:10px"><div class="cs" id="epChips"></div><div id="epInfo" class="small" style="margin-top:6px"></div></div>
         <div class="row" style="margin-top:8px"><button class="btn sm" data-act="genEpisode" title="Hanya scene yang belum jadi / berubah; baris yang sudah tersimpan tidak memakai kuota">Generate yang belum jadi (sesuai pilihan episode)</button><span class="chip" id="quotaChip"></span></div>
       </div>
@@ -496,8 +494,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
           <div><label class="f" for="vBase">Karakter dasar narator (dikirim sebagai instruksi gaya di setiap scene)</label>
             <input type="text" id="vBase" placeholder="mis. hangat, bercerita seperti pendongeng audiobook Indonesia"></div>
           <div class="grid g3 keep2">
-            <div><label class="f" for="vSpeed">Olah kecepatan (1.00 = asli) <b id="vSpeedV"></b></label><input type="range" id="vSpeed" min="0.7" max="1.4" step="0.01"></div>
-            <div><label class="f" for="vPitch">Olah nada (0 = asli) <b id="vPitchV"></b></label><input type="range" id="vPitch" min="-6" max="6" step="0.5"></div>
             <div><label class="f" for="vGap">Jeda antar-scene (ms) <b id="vGapV"></b></label><input type="range" id="vGap" min="0" max="3000" step="50"></div>
           </div>
         </div>
@@ -522,7 +518,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
       <div class="card" style="order:-1"><h3>Pilih karakter suara <span class="muted small" id="vCount"></span></h3>
         <div class="row" id="vFilters" style="margin-bottom:8px"><button class="btn sm pri" data-act="vFilter" data-f2="all">Semua</button><button class="btn sm" data-act="vFilter" data-f2="P">Pria</button><button class="btn sm" data-act="vFilter" data-f2="W">Wanita</button><input type="search" id="vSearch" placeholder="Cari karakter (mis. kakek, berita)" style="flex:1;min-width:150px" oninput="SANN.UI.renderVoices()"></div>
         <div class="voices" id="voiceGrid"></div>
-        <div class="muted small" style="margin-top:6px">Saat ▶ ditekan pertama kali, aplikasi meminta Gemini merancang suara khas karakter itu. Bila ditolak, dipakai suara Gemini bawaan yang diubah nada dan temponya.</div>
         <audio id="voicePlayer" controls class="hide"></audio></div>
     </section>
 
@@ -1405,7 +1400,7 @@ const Direction = {
     const e = {
       emotion: u.emotion ?? ai.emotion ?? 'Neutral', intensity: u.intensity ?? ai.intensity ?? 3, delivery: u.delivery ?? ai.delivery ?? '', pace: u.pace ?? ai.pace ?? 'normal',
       pauseStyle: u.pauseStyle ?? ai.pauseStyle ?? 'none', pauseAfter: u.pauseAfter ?? ai.pauseMs ?? d.gap,
-      speed: mode === 'pro' ? (u.speed ?? d.speed) : d.speed, pitch: mode === 'pro' ? (u.pitch ?? d.pitch) : d.pitch,
+      speed: 1, pitch: 0, // audio dipakai asli dari Gemini
     };
     e.emotion = EmotionIntel.valid(e.emotion); e.intensity = clamp(Math.round(e.intensity), 1, 5);
     return e;
@@ -1430,7 +1425,7 @@ const Direction = {
   uttStyle(u, p) {
     const SH = { Neutral: '', Happy: 'cheerful', Sad: 'sad', Angry: 'angry', Fearful: 'fearful', Curious: 'curious', Suspenseful: 'tense', Mysterious: 'mysterious', Emotional: 'emotional', Excited: 'excited', Whispering: 'whispering', Serious: 'serious' };
     const role = Settings.v.readMode === 'single' ? 'NARATOR' : u.speaker;
-    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 160)];
+    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 200)];
     if (u.dir && u.delivery && !u.ovEmo) bits.push(String(u.delivery).split(/\s+/).slice(0, 8).join(' '));
     else bits.push(SH[EmotionIntel.valid(u.emotion)] || '');
     if (u.pace === 'slow') bits.push('slowly'); else if (u.pace === 'fast') bits.push('a bit faster');
@@ -2009,7 +2004,7 @@ const UI = {
   },
   lock(on) {
     $$('#sceneList .ctrls').forEach((c) => c.classList.toggle('locked', on)); $('#btnGenAll').disabled = on; $('#btnGenMissing').disabled = on; $('#btnCancel').disabled = !on;
-    $$('#modeSeg button').forEach((b) => (b.disabled = on)); $$('#voiceGrid .btn, #presetList .btn').forEach((b) => b.classList.toggle('dis', on)); $$('#sceneList [data-act]').forEach((b) => b.classList.toggle('dis', on && !['play'].includes(b.dataset.act)));
+    $$('#voiceGrid .btn, #presetList .btn').forEach((b) => b.classList.toggle('dis', on)); $$('#sceneList [data-act]').forEach((b) => b.classList.toggle('dis', on && !['play'].includes(b.dataset.act)));
     this.renderGenPill();
   },
   genUpdate() {
@@ -2051,7 +2046,7 @@ const UI = {
   /* ---------- dashboard ---------- */
   async renderDashboard() {
     const p = App.project; const st = p.stats || {}; const done = p.scenes.filter((s) => s.audio.status === 'done').length;
-    $('#dbTitle').textContent = p.title || 'Tanpa judul'; $('#dbSub').textContent = `${p.scenes.length} scene · suara ${vInfo(p.voice.name).nama} · mode ${p.mode.toUpperCase()} · diperbarui ${new Date(p.updatedAt).toLocaleString('id-ID')}`;
+    $('#dbTitle').textContent = p.title || 'Tanpa judul'; $('#dbSub').textContent = `${p.scenes.length} scene · suara ${vInfo(p.voice.name).nama} · diperbarui ${new Date(p.updatedAt).toLocaleString('id-ID')}`;
     const projects = await Storage.listProjects(); const totalDone = projects.reduce((a, q) => a + ((q.id === p.id ? done : (q.stats || {}).done) || 0), 0);
     const apiTxt = !Sys.key ? 'Belum terhubung' : Sys.validated ? 'Terhubung' : 'Belum divalidasi';
     $('#dbStats').innerHTML = [['Scene proyek aktif', p.scenes.length], ['Scene sudah jadi', `${done}/${p.scenes.length}`], ['Total scene jadi (semua proyek)', totalDone], ['API', apiTxt]].map(([a, b]) => `<div class="stat"><small>${a}</small><b>${esc(b)}</b></div>`).join('');
@@ -2122,27 +2117,19 @@ const UI = {
     const p = App.project; p.scenes.forEach((s) => { const el = $(`[data-chip="${s.id}"]`); if (!el) return; const [k, t] = this.statusOf(s, p); el.className = 'chip ' + k; el.textContent = t; const card = el.closest('.scene'); if (card) card.classList.toggle('cur', Gen.active && Gen.cur === s.id); });
   },
   renderStudio() {
-    const p = App.project; $$('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === p.mode));
+    const p = App.project; 
     { const vi = vInfo(p.voice.name); $('#voicePill').innerHTML = `Narator: <b>${esc(vi.nama)}</b> · ${esc(vi.jk)}, ${esc(vi.sifat)}`; }
-    $('#modeHint').textContent = p.mode === 'auto' ? 'AUTO (cepat & konsisten): jeda diisi dari analisis; emosi analisis hanya dipakai bila Emosi otomatis HIDUP. Anda bisa menimpa per scene atau per baris. Suara dipakai asli dari Gemini tanpa diolah.' : 'PRO (kendali penuh): semua kontrol AUTO ditambah kecepatan & nada (DSP lokal) per scene untuk memoles ritme dan karakter. Nilai awal tetap dari AI; yang Anda ubah ditandai override.';
     const list = $('#sceneList');
     if (!p.scenes.length) { list.innerHTML = '<div class="card muted">Belum ada scene. Tempel naskah di Script Editor lalu jalankan <b>Analisis Cerita</b>.</div>'; this.renderMaster(); return; }
     const meta = Direction.useMeta();
     list.innerHTML = p.scenes.map((s, i) => {
       if (UI.epFilter && s.ep !== UI.epFilter) return '';
       const e = Direction.effective(s, p); const u = s.user || {}; const [k, t] = this.statusOf(s, p); const tag = (f) => (u[f] !== undefined ? `<span class="ov">override <a href="#" data-reset="${f}" data-sid="${s.id}">↺</a></span>` : '<span class="ai">AI</span>');
-      return `<div class="scene ${Gen.active && Gen.cur === s.id ? 'cur' : ''}" data-scene="${s.id}"><header><span class="n">#${i + 1}</span><span class="chip ${k}" data-chip="${s.id}">${t}</span><span class="chip">${EMO_ID[e.emotion]}</span><span class="grow muted small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.objective)}</span>
+      return `<div class="scene ${Gen.active && Gen.cur === s.id ? 'cur' : ''}" data-scene="${s.id}"><header><span class="n">#${i + 1}</span><span class="chip ${k}" data-chip="${s.id}">${t}</span>${Settings.v.autoEmo ? `<span class="chip">${EMO_ID[e.emotion]}</span>` : ''}<span class="grow muted small" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.objective)}</span>
         <button class="btn sm" data-act="previewScene" data-sid="${s.id}">▶ Preview</button><button class="btn sm" data-act="regenScene" data-sid="${s.id}">↻</button><button class="btn sm" data-act="expScene" data-sid="${s.id}" data-type="wav">WAV</button><button class="btn sm" data-act="expScene" data-sid="${s.id}" data-type="mp3">MP3</button></header>
         <div class="body"><div style="margin-bottom:6px">${Screenplay.sceneChips(p, s)} <button class="btn sm" data-act="toggleLines" data-sid="${s.id}">Bagian ▾</button></div>${UI.openLines.has(s.id) ? UI.linesHtml(p, s) : ''}<div class="stext" data-toggle title="Klik untuk membuka naskah asli scene ini">${esc(s.text)}</div><div class="muted small" style="margin-top:6px">${esc(ContextMemory.reference(p, i))}${Pron.changed(s.text, p) ? ' · <span class="ov">pelafalan diganti</span>' : ''}</div>
         <div class="ctrls ${Gen.active ? 'locked' : ''}" data-sid="${s.id}">
-          <div><label class="f">Emosi ${tag('emotion')}</label><select data-f="emotion">${EMOTIONS.map((m) => `<option value="${m}" ${m === e.emotion ? 'selected' : ''}>${EMO_ID[m]}</option>`).join('')}</select></div>
-          <div><label class="f">Intensitas <b data-o="intensity">${e.intensity}</b> ${tag('intensity')}</label><input type="range" min="1" max="5" step="1" value="${e.intensity}" data-f="intensity"></div>
-          <div><label class="f">Gaya penyampaian ${tag('delivery')}</label><input type="text" data-f="delivery" value="${esc(e.delivery)}" placeholder="mis. rendah, perlahan"></div>
-          <div><label class="f">Tempo (arahan ke model) ${tag('pace')}</label><select data-f="pace">${PACES.map((m) => `<option value="${m}" ${m === e.pace ? 'selected' : ''}>${PACE_ID[m]}</option>`).join('')}</select></div>
-          <div><label class="f">Jeda dalam teks ${tag('pauseStyle')}</label><select data-f="pauseStyle">${PAUSES.map((m) => `<option value="${m}" ${m === e.pauseStyle ? 'selected' : ''}>${PAUSE_ID[m]}</option>`).join('')}</select></div>
           <div><label class="f">Jeda setelah scene <b data-o="pauseAfter">${e.pauseAfter}</b> ms ${tag('pauseAfter')}</label><input type="range" min="0" max="3000" step="50" value="${e.pauseAfter}" data-f="pauseAfter"></div>
-          ${p.mode === 'pro' ? `<div><label class="f">Kecepatan DSP <b data-o="speed">${e.speed.toFixed(2)}</b>× ${tag('speed')}</label><input type="range" min="0.7" max="1.4" step="0.01" value="${e.speed}" data-f="speed"></div>
-          <div><label class="f">Nada DSP <b data-o="pitch">${e.pitch}</b> st ${tag('pitch')}</label><input type="range" min="-6" max="6" step="0.5" value="${e.pitch}" data-f="pitch"></div>` : ''}
         </div></div></div>`;
     }).join('');
     this.renderMaster(); this.lock(Gen.active);
@@ -2166,7 +2153,7 @@ const UI = {
   /* ---------- voices ---------- */
   renderVoices() {
     const p = App.project; const va = vInfo(p.voice.name); $('#vActive').innerHTML = `<b>${esc(va.nama)}</b> · ${esc(va.jk)} · ${esc(va.sifat)} <span class="muted small">(cocok: ${esc(va.cocok)}; ID Gemini: ${esc(va.id)})</span>. Suara narator utama (tokoh punya suara sendiri di kartu “Pemeran suara tokoh”). Mengganti suara membuat scene terkait ditandai usang.`;
-    $('#vBase').value = p.voice.baseStyle; $('#vSpeed').value = p.defaults.speed; $('#vPitch').value = p.defaults.pitch; $('#vGap').value = p.defaults.gap; this.voiceLabels(); this.renderCast();
+    $('#vBase').value = p.voice.baseStyle; $('#vGap').value = p.defaults.gap; this.voiceLabels(); this.renderCast();
     $('#presetList').innerHTML = VoiceId.presets.map((pr) => `<span class="chip" style="display:inline-flex;gap:6px;align-items:center">${esc(pr.name)} <a href="#" data-act="applyPreset" data-id="${pr.id}">pakai</a> <a href="#" data-act="delPreset" data-id="${pr.id}" style="color:var(--err)">✕</a></span>`).join('');
   },
   renderCast() {
@@ -2181,10 +2168,10 @@ const UI = {
         <select data-cast="voice" data-role="${esc(n)}">${opts(nar ? p.voice.name : c.voice, nar ? '' : c.gender)}</select>
         ${nar ? '<span class="muted small">narator</span>' : `<select data-cast="gender" data-role="${esc(n)}"><option value="P" ${c.gender === 'P' ? 'selected' : ''}>Pria</option><option value="W" ${c.gender === 'W' ? 'selected' : ''}>Wanita</option></select>`}
         ${nar ? `<input type="text" value="${esc(p.voice.baseStyle)}" data-cast="narstyle" placeholder="karakter narator">` : `<input type="text" value="${esc(c.style || '')}" data-cast="style" data-role="${esc(n)}" placeholder="karakter suara (Inggris singkat)">`}
-        <button class="btn sm" data-act="castTest" data-role="${esc(n)}" title="Dengar dengan dialog aslinya">▶</button>${nar ? '' : `<div class="castx"><span class="muted small">Usia</span><select data-cast="age" data-role="${esc(n)}">${Cast.AGES.map(([v, t]) => `<option value="${v}" ${c.age === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`}</div>`;
+        <button class="btn sm" data-act="castTest" data-role="${esc(n)}" title="Dengar dengan dialog aslinya" aria-label="Dengar">Dengar</button>${nar ? '' : `<div class="castx"><span class="muted small">Usia</span><select data-cast="age" data-role="${esc(n)}">${Cast.AGES.map(([v, t]) => `<option value="${v}" ${c.age === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`}</div>`;
     }).join('');
   },
-  voiceLabels() { $('#vSpeedV').textContent = (+$('#vSpeed').value).toFixed(2) + '×'; $('#vPitchV').textContent = $('#vPitch').value; $('#vGapV').textContent = $('#vGap').value; },
+  voiceLabels() { $('#vGapV').textContent = $('#vGap').value; },
 
   /* ---------- settings ---------- */
   async renderSettings() {
@@ -2212,8 +2199,9 @@ const SAMPLE_ID = 'Selamat datang. Ini adalah contoh suara narator untuk ceritam
 const nowStamp = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
 
 async function setProject(p) {
-  p.pron = p.pron || []; p.defaults = p.defaults || { speed: 1, pitch: 0, gap: 600 }; p.voice = p.voice || { name: 'Algieba', baseStyle: '', presetId: null }; p.scenes = p.scenes || []; p.mode = p.mode || 'auto';
+  p.pron = p.pron || []; p.defaults = p.defaults || { speed: 1, pitch: 0, gap: 600 }; p.voice = p.voice || { name: 'Algieba', baseStyle: '', presetId: null }; p.scenes = p.scenes || []; p.mode = 'auto'; if (p.narArch === undefined && p.voice.name === 'Algieba') p.narArch = 'pendongeng';
   if (p.v13 !== 1) { p.defaults.speed = 1; p.defaults.pitch = 0; p.scenes.forEach((s) => { if (s.user) { delete s.user.speed; delete s.user.pitch; } }); Object.values(p.cast || {}).forEach((c) => { delete c.pitch; }); p.v13 = 1; }
+  if (p.v15 !== 1) { p.scenes.forEach((s) => { if (s.user) ['emotion', 'intensity', 'delivery', 'pace', 'pauseStyle', 'speed', 'pitch'].forEach((k) => delete s.user[k]); }); p.defaults.speed = 1; p.defaults.pitch = 0; p.v15 = 1; }
   p.scenes.forEach((s) => { s.user = s.user || {}; s.audio = s.audio || { status: 'idle' }; if (s.audio.status === 'generating' || s.audio.status === 'queued') s.audio = s.audio.dur ? { ...s.audio, status: 'done' } : { status: 'idle' }; });
   App.project = p; App.mode = p.mode; if (App.master && App.master.url) URL.revokeObjectURL(App.master.url); App.master = null; await Storage.kvSet('activeProject', p.id);
 }
@@ -2240,7 +2228,7 @@ UI.playSample = async function (audioEl, key, make) {
 
 UI.actions = {
   async newProject() { const p = newProject('Proyek ' + ((await Storage.listProjects()).length + 1)); await Storage.saveProject(p); await setProject(p); UI.renderAll(); UI.go('script'); },
-  async openProject(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const p = await Storage.loadProject(el.dataset.pid); if (!p) return; await setProject(p); UI.renderAll(); if (p.scenes.some((s) => s.audio.status === 'done')) AudioStudio.renderMaster().catch(() => {}); },
+  async openProject(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); if (el.dataset.pid === App.project.id) { UI.go('script'); return toast('Proyek ini sedang aktif.', 'ok'); } const p = await Storage.loadProject(el.dataset.pid); if (!p) return; await setProject(p); UI.renderAll(); if (p.scenes.some((s) => s.audio.status === 'done')) AudioStudio.renderMaster().catch(() => {}); },
   dismissCp() { App.project.checkpoint = { active: false }; Storage.saveProject(App.project); UI.renderBanners(); },
   saveScript() { UI.readScript(); Storage.saveProject(App.project, { version: true, label: 'Simpan script' }).then(() => { toast('Script tersimpan.', 'ok'); UI.renderScript(); UI.renderBanners(); }); },
   async analyze() {
@@ -2324,7 +2312,7 @@ UI.actions = {
   toggleKey(el) { const i = $('#stKey'); i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? 'Tampilkan' : 'Sembunyikan'; },
   async recheckNet() { await Sys.probe(); UI.renderBanners(); toast(Sys.blocked ? 'Masih terblokir.' : 'Koneksi ke Google tersedia.', Sys.blocked ? 'warn' : 'ok'); },
   async netDiag() {
-    UI.netHtml = '<div style="margin-top:8px"><span class="chip busy">menguji jaringan…</span></div>'; UI.renderBanners(); const r = await Sys.netReport();
+    UI.netHtml = '<div style="margin-top:8px"><span class="chip busy">menguji jaringan…</span></div>'; UI.renderBanners(); toast('Memeriksa jaringan… hasil muncul di bagian atas halaman.', 'ok', 6000); window.scrollTo(0, 0); const r = await Sys.netReport();
     UI.netHtml = `<div style="margin-top:8px" class="small"><div class="muted">Alamat halaman: ${esc(r.where)} · online: ${r.online ? 'ya' : 'tidak'}${r.csp.length ? ' · CSP memblokir: ' + esc(r.csp.map((h) => h.d).join(', ')) : ''}</div><div class="cs" style="margin:6px 0">${r.probes.map((p) => `<span class="chip ${p.ok ? 'ok' : 'err'}">${p.ok ? '✓' : '✗'} ${esc(p.name)}${p.ok ? '' : ' · ' + esc(p.err)}`.concat('</span>')).join('')}</div><div style="color:var(--${r.verdict[0] === 'ok' ? 'ok' : 'warn'})">${esc(r.verdict[1])}${esc(r.hint)}</div></div>`;
     UI.renderBanners(); UI.renderSettingsNet && UI.renderSettingsNet();
   },
@@ -2392,7 +2380,7 @@ async function runSelfTest() {
     return { ok: pcmRes.pcm.length === i16.length && pcmRes.rate === 24000 && noAudio, d: pcmRes.pcm.length + ' sampel' };
   });
   t('Chunking teks panjang tanpa kehilangan teks', () => { const s = Array.from({ length: 60 }, (_, i) => `Ini kalimat nomor ${i + 1} dari cerita uji.`).join(' '); const ch = Gen.chunk(s, 900); return { ok: ch.length > 1 && ch.every((c) => c.length <= 1400) && Integrity.norm(ch.join('')) === Integrity.norm(s), d: ch.length + ' bagian' }; });
-  t('Arahan: AUTO mengabaikan DSP user, PRO memakainya; teks tidak pernah disisipi tag jeda', () => { const p = newProject('x'); const s = { ai: { emotion: 'Sad', intensity: 4, delivery: '', pace: 'slow', pauseStyle: 'long' }, user: { speed: 1.2 }, text: 'A. B.' }; const a = Direction.effective(s, p, 'auto'); const r = Direction.effective(s, p, 'pro'); return { ok: a.speed === 1 && r.speed === 1.2 && Direction.decorate('A. B.', a, true) === 'A. B.', d: '' }; });
+  t('Audio selalu asli: tanpa olah kecepatan/nada walau proyek lama menyimpannya', () => { const e = Direction.effective({ ai: {}, user: { speed: 1.3, pitch: 4 } }, { defaults: { speed: 1.2, pitch: 2, gap: 600 } }); return { ok: e.speed === 1 && e.pitch === 0, d: e.speed + '/' + e.pitch }; });
   t('Arahan sisipan [jeda, misterius] tidak dibacakan, jadi instruksi gaya + jeda', () => { const x = Screenplay.extractCues('[jeda, misterius] Dan begitulah. [jeda panjang]'); const y = Screenplay.extractCues('Satu (berbisik) dua [jeda] tiga.'); return { ok: x.text === 'Dan begitulah.' && x.padB === 550 && x.padA === 900 && x.cues.join() === 'misterius' && !/[\\[\\]]/.test(x.text) && y.text.includes('…') && y.cues.join() === 'berbisik', d: JSON.stringify(x) }; });
   t('Gaya TTS ringkas: tanpa kalimat instruksi panjang & tanpa catatan Indonesia', () => { const p = newProject('x'); const u = { speaker: 'ALDO', role: 'ALDO', kind: 'dialog', emotion: 'Excited', intensity: 4, delivery: 'proud and boastful', pace: 'normal' }; const st = Direction.uttStyle(u, p, true); return { ok: st.split(' ').length <= 12 && !/never|read only|note/i.test(st), d: st }; });
   t('Zip: build lalu read mengembalikan berkas yang sama', () => true);
@@ -2427,7 +2415,6 @@ function bindEvents() {
     const b = e.target.closest('[data-act]'); if (b && UI.actions[b.dataset.act]) { if (b.classList.contains('dis') || b.disabled) return; UI.actions[b.dataset.act](b, e); return; }
     const g = e.target.closest('[data-go]'); if (g) { UI.go(g.dataset.go); return; }
     const v = e.target.closest('[data-view]'); if (v) { UI.go(v.dataset.view); return; }
-    const md = e.target.closest('#modeSeg [data-mode]'); if (md) { const p = App.project; p.mode = md.dataset.mode; App.mode = p.mode; Storage.scheduleSave(); UI.renderStudio(); UI.queueMaster(); }
   });
   $('#mKeyGo').onclick = () => UI.submitKey(); $('#mKeyTest').onclick = () => UI.runDiag('#mKeyMsg', $('#mKeyInput').value); $('#mKeySkip').onclick = () => { if (UI.skipValidate($('#mKeyInput').value, $('#mKeyRemember').checked)) { $('#mKey').classList.remove('on'); const f = UI._pending; UI._pending = null; if (f) setTimeout(f, 0); } }; $('#mKeyCancel').onclick = () => { UI._pending = null; $('#mKey').classList.remove('on'); }; $('#mKeyInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') UI.submitKey(); });
   $('#mPronClose').onclick = () => $('#mPron').classList.remove('on');
@@ -2453,8 +2440,8 @@ function bindEvents() {
   sl.addEventListener('input', (e) => { const el = e.target.closest('[data-f]'); if (!el) return; const sid = el.closest('.ctrls').dataset.sid; UI.setField(sid, el.dataset.f, el.value); const o = el.closest('div').querySelector(`[data-o="${el.dataset.f}"]`); if (o) o.textContent = el.dataset.f === 'speed' ? (+el.value).toFixed(2) : el.value; UI.refreshStatuses(); });
   sl.addEventListener('change', (e) => { if (e.target.closest('[data-f]')) UI.renderStudio(); });
   // voice library
-  const vin = () => { if (Gen.active) return; const p = App.project; p.voice.baseStyle = $('#vBase').value; p.voice.presetId = null; p.defaults.speed = +$('#vSpeed').value; p.defaults.pitch = +$('#vPitch').value; p.defaults.gap = +$('#vGap').value; UI.voiceLabels(); Storage.scheduleSave(); UI.queueMaster(); };
-  ['vBase', 'vSpeed', 'vPitch', 'vGap'].forEach((id) => $('#' + id).addEventListener('input', vin));
+  const vin = () => { if (Gen.active) return; const p = App.project; p.voice.baseStyle = $('#vBase').value; p.voice.presetId = null; p.defaults.gap = +$('#vGap').value; UI.voiceLabels(); Storage.scheduleSave(); UI.queueMaster(); };
+  ['vBase', 'vGap'].forEach((id) => $('#' + id).addEventListener('input', vin));
   // settings
   const sin = () => { const S = Settings.v; S.apiBase = $('#stBase').value.trim(); S.dailyReq = +$('#stQuota').value || 0; S.duet = +$('#stDuet').value || 0; S.analysisModel = $('#stAModel').value.trim() || S.analysisModel; S.ttsModel = $('#stTModel').value.trim() || S.ttsModel; S.styleMethod = $('#stStyle').value; S.voiceSchema = $('#stSchema').value; S.normalize = +$('#stNorm').value; S.trim = +$('#stTrim').value; S.fadeMs = clamp(+$('#stFade').value || 0, 0, 200); S.reqGapMs = clamp(+$('#stReqGap').value || 0, 0, 5000); S.mp3Kbps = +$('#stMp3').value; Settings.save(); UI.queueMaster(); };
   ['stQuota', 'stDuet', 'stBase', 'stAModel', 'stTModel', 'stStyle', 'stSchema', 'stNorm', 'stTrim', 'stFade', 'stReqGap', 'stMp3'].forEach((id) => $('#' + id).addEventListener('change', sin));
@@ -2922,7 +2909,7 @@ UI.pipeState = function () {
 UI.wave = function () { const w = $('#heroWave'); if (!w || w.dataset.on) return; w.dataset.on = '1'; let h = ''; for (let i = 0; i < 38; i++) { const x = Math.sin(i / 3.1) * 0.5 + Math.sin(i / 1.3) * 0.25 + 0.55; h += `<i style="--h:${Math.round(18 + 78 * Math.min(1, Math.max(0.08, x)))};--d:${((i * 37) % 17 / 10).toFixed(2)}"></i>`; } w.innerHTML = h; };
 UI.renderDash2 = function () {
   const p = App.project; const S = this.pipeState(); const nx = S.steps[S.cur]; this.wave();
-  $('#hChipProj').textContent = '▣ ' + (p.title || 'Tanpa judul'); $('#hChipMode').textContent = 'Mode ' + p.mode.toUpperCase();
+  $('#hChipProj').textContent = '▣ ' + (p.title || 'Tanpa judul');
   const a = $('#hChipApi'); a.textContent = S.keyOk ? 'API terhubung' : 'API belum terhubung'; a.className = 'chip ' + (S.keyOk ? 'ok' : 'warn');
   $('#nextBtn').innerHTML = `<span>${esc(nx.label)}</span>`; $('#nextHint').textContent = 'Langkah berikutnya: ' + nx.hint;
   $('#pipe').innerHTML = S.steps.map((s, i) => `<div class="step ${s.ok ? 'ok' : i === S.cur ? 'cur' : ''}"><div class="n">${s.ok ? '✓' : i + 1}</div><b>${s.t}</b><small>${esc(s.d)}</small></div>`).join('');
@@ -2991,7 +2978,7 @@ UI.modelChips = function (sel, ids, inputSel) {
 };
 UI.chipify = function (root = document) {
   const selD = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'); const chkD = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'checked');
-  $$('select:not([data-cs])', root).forEach((sel) => {
+  $$('select:not([data-cs]):not([data-cast])', root).forEach((sel) => {
     sel.dataset.cs = '1'; sel.classList.add('cs-src'); const bar = document.createElement('div'); bar.className = 'cs' + (sel.options.length > 8 ? ' scroll' : '');
     const sync = () => { const cur = selD.get.call(sel); [...bar.children].forEach((b) => b.classList.toggle('on', b.dataset.v === cur)); const on = bar.querySelector('.on'); if (on && bar.classList.contains('scroll')) bar.scrollTop = Math.max(0, on.offsetTop - 6); };
     [...sel.options].forEach((o) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.textContent; b.dataset.v = o.value; b.title = o.textContent; if (sel.disabled) b.disabled = true;
@@ -3220,7 +3207,7 @@ Cast.FEMALE.splice(0, Cast.FEMALE.length, 'Kore', 'Zephyr', 'Gacrux', 'Aoede', '
   $('#pnNum').checked = Settings.v.normNum !== false; $('#pnNum').addEventListener('change', (e) => { Settings.v.normNum = e.target.checked; Settings.save(); UI.refreshStatuses(); });
   // D) Pra-periksa + preset gaya cerita
   const pc = document.createElement('div'); pc.className = 'card'; pc.id = 'preCard';
-  pc.innerHTML = '<h3>🔍 Pra-periksa & gaya cerita</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn pri sm" data-act="preCheck">Periksa naskah</button></div><div id="preOut" class="small"></div><div class="small muted" style="margin:10px 0 4px">Preset gaya cerita (mengatur gaya narator, kecepatan, dan jeda):</div><div class="row" style="gap:6px;flex-wrap:wrap" id="presetRow"></div>';
+  pc.innerHTML = '<h3>🔍 Pra-periksa naskah</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn pri sm" data-act="preCheck">Periksa naskah</button></div><div id="preOut" class="small"></div><div class="small muted" style="margin:10px 0 4px">Preset gaya cerita (mengatur gaya narator, kecepatan, dan jeda):</div><div class="row" style="gap:6px;flex-wrap:wrap" id="presetRow"></div>';
   st.insertBefore(pc, $('#masterCard'));
   const issues = () => {
     const p = App.project; const o = []; const sc = p.script || '';
@@ -3659,7 +3646,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.4 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANN NineSix Studio Director Pro · Versi 1.5 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3772,10 +3759,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     }
     return ch;
   };
-  const st = Cast.styleFor; Cast.styleFor = function (p, role) {
-    if (role === 'NARATOR') { const pr = PRE[p.preset]; const base = String(p.voice.baseStyle || ''); const a = F(p.narArch); return [a && a.style, pr && base === pr[1] ? pr[2] : base].filter(Boolean).join('; '); }
-    const c = (p.cast || {})[role]; if (!c || c.libApplied || !F(c.arch)) return st.call(this, p, role);
-    return c.styleEdited ? c.style : F(c.arch).style;
+  const st = Cast.styleFor; const mood = (p) => (PRE[p.preset] ? PRE[p.preset][2] : '');
+  window.__mood = mood;
+  Cast.styleFor = function (p, role) {
+    if (role === 'NARATOR') { const a = F(p.narArch); let base = String(p.voice.baseStyle || ''); if (Object.values(PRE).some((v) => v[1] === base)) base = ''; return [a && a.style, base, mood(p)].filter(Boolean).join('; '); }
+    const c = (p.cast || {})[role]; const own = !c || c.libApplied || !F(c.arch) ? st.call(this, p, role) : c.styleEdited ? c.style : F(c.arch).style;
+    return [own, mood(p)].filter(Boolean).join('; ');
   };
   const sel = VoiceId.select; VoiceId.select = function (p, name) { const ok = sel.call(this, p, name); if (ok) p.narArch = ''; return ok; };
   const ca = UI.actions.castAuto; UI.actions.castAuto = function () { if (!Gen.active) Object.values(App.project.cast || {}).forEach((c) => { delete c.arch; delete c.archAuto; delete c.libApplied; }); ca.apply(this, arguments); };
@@ -3811,7 +3800,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     pickVoice(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); setNarrator(App.project, el.dataset.v); changed(); UI.renderVoices(); UI.renderStudio(); },
     async previewVoice(el) {
       if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const ok = await Sys.ensureKey(() => UI.actions.previewVoice(el), 'Pratinjau suara membutuhkan API key.'); if (!ok) return;
-      const a = F(el.dataset.v); const p = App.project; const style = a.k === p.narArch ? Cast.styleFor(p, 'NARATOR') : a.style; el.classList.add('dis');
+      const a = F(el.dataset.v); const p = App.project; const style = a.k === p.narArch ? Cast.styleFor(p, 'NARATOR') : [a.style, window.__mood(p)].filter(Boolean).join('; '); el.classList.add('dis');
       try { await UI.playSample($('#voicePlayer'), `arch|${Settings.v.ttsModel}|${a.voice}|${hash(style)}|${a.k}`, () => TTS.synth({ text: a.sample, style, voice: a.voice, useMeta: Direction.useMeta() })); }
       catch (e) { if (!isAbort(e)) toast(e.message, 'err', 8000); } finally { el.classList.remove('dis'); }
     },
@@ -3847,8 +3836,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   $('#presetRow').innerHTML = Object.entries(PRE).map(([k, v]) => `<button class="btn sm" data-act="stylePreset" data-k="${k}">${v[0]}</button>`).join('');
   UI.actions.stylePreset = (el) => {
     if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const p = App.project; const v = PRE[el.dataset.k];
-    p.preset = el.dataset.k; p.voice.baseStyle = v[1]; p.defaults.gap = v[3]; changed(); UI.renderStudio(); paint();
-    const a = F(p.narArch); toast('Gaya “' + v[0] + '” dipasang. Suara narator tetap ' + (a ? a.label : p.voice.name) + '. Tekan Generate.', 'ok', 5000);
+    if (p.preset === el.dataset.k) { p.preset = ''; p.voice.baseStyle = ''; changed(); UI.renderStudio(); paint(); toast('Gaya cerita dilepas.', 'ok'); return; } p.preset = el.dataset.k; p.voice.baseStyle = ''; p.defaults.gap = v[3]; changed(); UI.renderStudio(); paint();
+    const a = F(p.narArch); toast('Gaya “' + v[0] + '” dipakai semua suara. Pilihan suara tidak berubah.' + (a ? '' : '') + ' Tekan Generate.', 'ok', 5000);
   };
 
   // contoh naskah
@@ -3971,7 +3960,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   };
 
   const anchor = $('#genBox');
-  anchor.insertAdjacentHTML('beforebegin', '<div id="genStatus" role="status" aria-live="polite" style="margin-top:12px"></div><div style="display:grid;gap:8px;margin-top:8px"><button type="button" class="btn" id="duetBtn" style="width:100%;white-space:normal;text-align:left"></button><button type="button" class="btn" id="emoBtn" style="width:100%;white-space:normal;text-align:left"></button><div class="small muted">Versi 1.4</div></div>');
+  anchor.insertAdjacentHTML('beforebegin', '<div id="genStatus" role="status" aria-live="polite" style="margin-top:12px"></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="tchip" id="duetBtn" aria-pressed="false"></button><button type="button" class="tchip" id="emoBtn" aria-pressed="false"></button></div><div class="small muted" id="chipHint" style="margin-top:4px"></div>');
   $('#duetBtn').addEventListener('click', () => {
     if (Gen.active) return toast('Tunggu generasi selesai.', 'warn');
     Settings.v.duet = Settings.v.duet ? 0 : 1; if (Settings.v.duet) { const ok = { ...(Settings.v.duetOk || {}) }; delete ok[Settings.v.ttsModel]; Settings.v.duetOk = ok; Settings.v.duetSoft = 0; }
@@ -3993,7 +3982,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; $('#duetBtn').innerHTML = '💰 <b>Mode hemat kuota: ' + (Settings.v.duet ? 'HIDUP' : 'MATI') + '</b><br><span class="small muted">Ketuk untuk ' + (Settings.v.duet ? 'mematikan' : 'menghidupkan') + '. Gabung sampai 4 baris per permintaan.</span>'; $('#emoBtn').innerHTML = '🎭 <b>Emosi otomatis: ' + (Settings.v.autoEmo ? 'HIDUP' : 'MATI') + '</b><br><span class="small muted">' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut mengubah suara.' : 'Suara sama seperti saat dites. Emosi hanya dari [ ] di naskah atau pilihan Anda.') + '</span>';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 1.5';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4052,6 +4041,24 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const tick = () => { const b = busy(); document.body.classList.toggle('gen-busy', b); if (b && document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.closest('.modal')) document.activeElement.blur(); };
   setInterval(tick, 200);
   const gu = UI.genUpdate; UI.genUpdate = function () { gu.apply(this, arguments); tick(); };
+  if (App.project) UI.renderAll();
+})();
+</script>
+<script>
+/* ---- SANN 1.5: suara tiap tokoh dan gaya cerita ada di atas tombol Generate ---- */
+(() => {
+  const $ = (q) => document.querySelector(q);
+  document.head.insertAdjacentHTML('beforeend', '<style>.tchip{border:1px solid var(--line,#475569);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:inherit;font-weight:600;cursor:pointer}.tchip.on{background:#22d3ee;border-color:#22d3ee;color:#04121a}</style>');
+  const studio = $('#v-studio'); const first = studio.querySelector('.card');
+  const cast = $('#castCard'); cast.querySelector('h3').firstChild.textContent = '1. Suara tiap tokoh '; cast.removeAttribute('data-vt'); studio.insertBefore(cast, first);
+  const mood = document.createElement('div'); mood.className = 'card'; mood.id = 'moodCard'; mood.innerHTML = '<h3>2. Gaya cerita</h3><div class="small muted" style="margin-bottom:6px">Berlaku untuk semua suara. Ketuk lagi untuk melepas.</div>';
+  const row = $('#presetRow'); mood.appendChild(row); studio.insertBefore(mood, first);
+  first.insertAdjacentHTML('afterbegin', '<h3>3. Buat suara</h3>');
+  const rs = UI.renderStudio; UI.renderStudio = function () { rs.apply(this, arguments); UI.renderCast(); };
+  const rc = UI.renderCast; UI.renderCast = function () {
+    rc.apply(this, arguments); const p = App.project; if (p && Screenplay.parse(p.script).format !== 'screenplay') $('#castList').innerHTML = '<div class="muted small">Naskah ini dibaca satu narator. Pilih suaranya di Voice Library → Pilih suara. Untuk suara per tokoh, tulis naskah dengan nama di depan, mis. KAKEK: "…"</div>';
+  };
+  const pv = UI.actions.pickVoice; UI.actions.pickVoice = function () { const r = pv.apply(this, arguments); const P = Screenplay.parse(App.project.script); if (P.speakers.some((x) => x.name !== 'NARATOR')) toast('Suara ini untuk Narator. Suara tokoh lain diatur di Audio Studio → 1. Suara tiap tokoh.', 'warn', 7000); return r; };
   if (App.project) UI.renderAll();
 })();
 </script>
