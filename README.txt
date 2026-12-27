@@ -24,6 +24,12 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 1.6
+- Tiap karakter punya 3 pilihan suara.
+- Gaya cerita yang tidak cocok dengan suara narator tidak bisa diklik.
+- Cerita lebih dari 3 tokoh: tiap tokoh memakai karakternya sendiri.
+- Usia di naskah, mis. "MITA (50 tahun):", menentukan karakter (50 tahun ke atas = nenek/kakek).
+
 VERSI 1.5
 - Audio Studio berurutan: 1. Suara tiap tokoh, 2. Gaya cerita, 3. Buat suara.
 - Gaya cerita berlaku untuk semua suara; ketuk lagi untuk melepas.
