@@ -1,4 +1,4 @@
-SANN NineSix Studio Director Pro — paket aplikasi (bisa dipasang di layar utama)
+SANNMAUL Director Studio Pro — paket aplikasi (bisa dipasang di layar utama)
 
 ISI: index.html (encoder MP3 sudah tertanam; lame.min.js tetap disertakan sebagai cadangan, lisensi LGPL: lame.LICENSE.txt), manifest.webmanifest, sw.js, folder icons/  → semuanya harus diunggah BERSAMA dalam satu folder.
 
@@ -23,6 +23,11 @@ PENTING
   di tempat lama: Settings → Cadangan proyek → Unduh; di alamat baru: Settings → Pulihkan dari cadangan.
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
+
+VERSI 1.7
+- Nama aplikasi menjadi SANNMAUL Director Studio Pro (data proyek tetap).
+- Gaya bawaan narator yang menyebut "Indonesia" dihapus, agar tidak ikut ke suara karakter dan dubbing bahasa lain.
+- Notifikasi "Generate selesai" tidak lagi muncul dua kali.
 
 VERSI 1.6
 - Tiap karakter punya 3 pilihan suara.
