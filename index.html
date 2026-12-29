@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#03040d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -333,9 +333,44 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
 .btn[data-act="cancelAna"]::before{display:inline-block;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M7 7h10v10H7z%22 fill=%22black%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M7 7h10v10H7z%22 fill=%22black%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
 .btn[data-act="nextStep"]::before{display:inline-block;-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M13 2L4 14h7l-1 8 9-12h-7z%22 fill=%22black%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M13 2L4 14h7l-1 8 9-12h-7z%22 fill=%22black%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Orbitron:wght@600;800&display=swap">
+<style id="theme2">
+:root{--bg:#03040d;--panel:#0a0f24;--panel2:#111836;--line:#26326b;--text:#ecf2ff;--muted:#93a0cc;--accent:#8a5cff;--accent2:#00f0ff;--cy:#00f0ff;--mg:#ff3df0;--ok:#2effb0;--warn:#ffc857;--err:#ff5c7a;--r:16px;--head:"Orbitron","Exo 2",system-ui,sans-serif}
+html,body{font-family:"Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1100px 600px at 85% -10%,rgba(138,92,255,.22),transparent 60%),radial-gradient(900px 600px at -10% 30%,rgba(0,240,255,.13),transparent 60%),radial-gradient(800px 500px at 60% 110%,rgba(255,61,240,.10),transparent 60%),var(--bg);background-attachment:fixed}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(0,240,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.055) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+h1,h2,h3,.brand b,.mbrand b,.hero-title,.ringc b,.stat b{font-family:var(--head)}
+.card{position:relative;background:linear-gradient(160deg,rgba(18,27,62,.82),rgba(8,11,28,.88));border:1px solid rgba(110,140,255,.22);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.card h3{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+.btn{font-weight:600;letter-spacing:.02em;border-radius:12px;border:1px solid rgba(0,240,255,.26);background:linear-gradient(180deg,rgba(26,38,84,.9),rgba(12,18,44,.92));transition:transform .15s,box-shadow .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:var(--cy);box-shadow:0 0 18px rgba(0,240,255,.28);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:focus-visible,.tile:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn.pri{border-color:transparent;color:#04061a;font-weight:700;background:linear-gradient(100deg,#00f0ff,#8a9bff 52%,#ff7cf4);box-shadow:0 6px 24px rgba(138,92,255,.45)}
+.btn.pri::before{background-color:#04061a}
+.btn.dng{border-color:rgba(255,92,122,.45);color:#ffb3c0}
+.btn:disabled{opacity:.42}
+input[type=text],input[type=search],input[type=password],input[type=number],select,textarea{background:rgba(3,6,20,.85);border:1px solid rgba(110,140,255,.3);border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(0,240,255,.14)}
+.side{background:linear-gradient(180deg,rgba(9,13,34,.96),rgba(4,6,18,.96));border-right:1px solid rgba(0,240,255,.16)}
+.pill{background:rgba(10,15,36,.8);border-color:rgba(0,240,255,.25)}
+.hero{overflow:hidden;border-color:rgba(0,240,255,.35)}
+.hero::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--cy),var(--mg),transparent);animation:scan 4s linear infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.hero-title{font-weight:800;letter-spacing:.06em;background:linear-gradient(95deg,#fff,#00f0ff 55%,#ff7cf4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.keycard{border-color:rgba(138,92,255,.55);box-shadow:0 0 0 1px rgba(0,240,255,.08),0 0 34px rgba(138,92,255,.18)}
+.keycard label.small{border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.adv{margin-top:10px}.adv summary{cursor:pointer;color:var(--cy);font-size:.85rem;min-height:32px}
+.tile{clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);border-radius:6px}
+.tile:hover{border-color:var(--cy)}
+.sctools{gap:8px;margin:2px 0 8px}
+#v-voices>.vtabs{order:-1}
+@media (max-width:860px){.mobnav{left:8px;right:8px;bottom:8px;border-radius:18px;border:1px solid rgba(0,240,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 24px rgba(138,92,255,.25);overflow:hidden}}
+</style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><symbol id="logo" viewBox="0 0 48 48"><path d="M24 3l17 10v22L24 45 7 35V13z" fill="rgba(9,14,32,.92)" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round"/><g stroke="url(#lg)" stroke-width="3" stroke-linecap="round"><path d="M14.5 21v6M19.2 16v16M24 12v24M28.8 17v14M33.5 21v6"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset=".55" stop-color="#8a5cff"/><stop offset="1" stop-color="#ff3df0"/></linearGradient></defs><symbol id="logo" viewBox="0 0 48 48"><path d="M24 3.5l17.8 10.2v20.6L24 44.5 6.2 34.3V13.7z" fill="#070a1f" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round"/><path d="M31.5 17.5c-1.6-2.6-4.3-4-7.6-4-4.4 0-7.6 2.3-7.6 5.6 0 7.2 15.6 3.4 15.6 10.4 0 3.4-3.3 5.8-8 5.8-3.6 0-6.6-1.5-8.3-4.2" fill="none" stroke="url(#lg)" stroke-width="3.6" stroke-linecap="round"/><path d="M10.5 22v4M37.5 22v4" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round"/></symbol></svg>
 <div class="app">
   <aside class="side">
     <div class="brand"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b><span>Director Studio Pro</span><em class="by">By Iksan Maulana</em></div></div>
@@ -402,6 +437,19 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
         </div>
         <div class="wavebox" id="heroWave" aria-hidden="true"></div>
       </div>
+      <div class="card keycard" id="keyCard"><h3>Kunci API Gemini</h3>
+        <label class="f" for="stKey">API key (disimpan di browser ini saja)</label>
+        <div class="row"><input type="password" id="stKey" placeholder="AIza… atau AQ.…" style="flex:1;min-width:200px" autocomplete="off">
+          <button class="btn sm" data-act="toggleKey">Tampilkan</button>
+          <button class="btn sm pri" data-act="validateKey">Hubungkan</button>
+          <button class="btn sm dng" data-act="forgetKey">Hapus</button></div>
+        <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="stRemember"> Ingat key di perangkat ini. Jika tidak dicentang, key hilang saat tab ditutup.</label>
+        <div id="stKeyStatus" class="small" style="margin-top:8px"></div>
+        <details class="adv"><summary>Opsi lanjutan</summary>
+          <div class="row" style="margin-top:8px"><button class="btn sm" data-act="diagKey">Tes koneksi</button><button class="btn sm" data-act="netDiag">Diagnosa jaringan</button><button class="btn sm" data-act="saveKeyNoCheck">Simpan tanpa validasi</button></div>
+          <label class="f" for="stBase" style="margin-top:10px">Alamat endpoint API (untuk proxy sendiri; kosongkan untuk Google langsung)</label><input type="text" id="stBase" placeholder="https://…/v1beta" autocomplete="off">
+        </details>
+      </div>
       <div id="bkWarn"></div>
       <div class="card"><h3>Alur produksi</h3><div class="pipe" id="pipe"></div></div>
       <div class="rings" id="rings"></div>
@@ -410,7 +458,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
         <div class="card"><h3>Proyek terbaru</h3><div id="dbRecent"></div></div>
         <div class="card"><h3>Aktivitas produksi</h3><div id="dbActivity" class="small"></div></div>
       </div>
-      <div class="hide"><div id="dbStats"></div><span id="dbTitle"></span><span id="dbSub"></span></div>
     </section>
 
     <!-- SCRIPT EDITOR -->
@@ -422,6 +469,7 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
             <select id="scLang"><option value="id">Indonesia</option><option value="en">English</option><option value="mix">Campuran (ID + EN)</option></select></div>
         </div>
         <label class="f" for="scText" style="margin-top:12px">Naskah asli (tidak pernah diubah oleh analisis)</label>
+        <div class="row sctools"><button class="btn sm" type="button" data-act="scPaste">Tempel</button><button class="btn sm dng" type="button" data-act="scClear">Hapus semua naskah</button><button class="btn sm hide" type="button" data-act="scUndo">Kembalikan naskah</button></div>
         <textarea id="scText" rows="14" placeholder="Tempel cerita atau script lengkap di sini…"></textarea>
         <div class="row" style="margin-top:10px">
           <span class="muted small" id="scCount"></span><span class="chip" id="scFormat"></span><span class="sp" style="flex:1"></span>
@@ -523,19 +571,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
 
     <!-- SETTINGS -->
     <section class="view" id="v-settings">
-      <div class="card"><h3>Konfigurasi API Gemini</h3>
-        <label class="f" for="stKey">API key (disimpan di browser ini saja)</label>
-        <div class="row"><input type="password" id="stKey" placeholder="AIza… atau AQ.…" style="flex:1;min-width:200px" autocomplete="off">
-          <button class="btn sm" data-act="toggleKey">Tampilkan</button>
-          <button class="btn sm pri" data-act="validateKey">Validasi</button>
-          <button class="btn sm" data-act="diagKey">Tes koneksi</button>
-          <button class="btn sm" data-act="netDiag">Diagnosa jaringan</button>
-          <button class="btn sm" data-act="saveKeyNoCheck">Simpan tanpa validasi</button>
-          <button class="btn sm dng" data-act="forgetKey">Hapus</button></div>
-        <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="stRemember"> Ingat key di perangkat ini (localStorage). Jika tidak dicentang, key hilang saat tab ditutup.</label>
-        <div id="stKeyStatus" class="small" style="margin-top:8px"></div>
-        <label class="f" for="stBase" style="margin-top:10px">Alamat endpoint API (opsional, untuk proxy sendiri; kosongkan untuk Google langsung)</label><input type="text" id="stBase" placeholder="https://…/v1beta" autocomplete="off">
-      </div>
       <div class="card"><h3>Model</h3>
         <div class="grid g2">
           <div><label class="f" for="stAModel">Model analisis cerita</label><input type="text" id="stAModel"><div class="cs scroll" id="mdlA" style="margin-top:6px"></div></div>
@@ -550,7 +585,6 @@ table th{color:#9fb0e6;font-weight:600;letter-spacing:.06em;font-size:.76rem;tex
       </div>
       <div class="card"><h3>Audio</h3>
         <div class="grid g3 keep2">
-          <div><label class="f">Aturan pembacaan</label><div class="small muted" style="padding:10px 0">Siapa yang membaca & apa yang dilewati kini diatur di <b>Script Editor → Aturan pembacaan</b>.</div></div>
           <div><label class="f" for="stNorm">Normalisasi puncak ke −1 dBFS</label><select id="stNorm"><option value="1">Ya</option><option value="0">Tidak (hanya cegah clipping)</option></select></div>
           <div><label class="f" for="stTrim">Rapikan keheningan tepi scene</label><select id="stTrim"><option value="1">Ya</option><option value="0">Tidak</option></select></div>
           <div><label class="f" for="stFade">Fade antar-scene (ms)</label><input type="number" id="stFade" min="0" max="200" step="1"></div>
@@ -667,7 +701,7 @@ const Sys = {
     const [g, api, o] = probes.map((p) => p.ok); const csp = this.cspBlocked(); let verdict;
     if (csp) verdict = ['err', 'Halaman ini punya kebijakan keamanan (CSP) yang melarang koneksi ke Google. Terjadi di pratinjau Claude atau hosting yang mengatur CSP. Buka file dari Chrome langsung atau hosting statis biasa.'];
     else if (!g && !o && !api) verdict = ['err', 'Semua koneksi keluar gagal: internet mati, VPN/Private DNS bermasalah, atau ekstensi/aplikasi pemblokir aktif. Coba ganti Wi-Fi ke data seluler (atau sebaliknya), matikan VPN dan Private DNS.'];
-    else if ((g || o) && !api) verdict = ['err', 'Internet normal, tetapi server Gemini (generativelanguage.googleapis.com) tidak terjangkau: biasanya DNS/ISP, Private DNS, atau aplikasi pemblokir iklan. Coba data seluler/Wi-Fi lain, matikan Private DNS, atau isi “Alamat endpoint API” di Settings dengan proxy Anda.'];
+    else if ((g || o) && !api) verdict = ['err', 'Internet normal, tetapi server Gemini (generativelanguage.googleapis.com) tidak terjangkau: biasanya DNS/ISP, Private DNS, atau aplikasi pemblokir iklan. Coba data seluler/Wi-Fi lain, matikan Private DNS, atau isi “Alamat endpoint API” di Dashboard → Opsi lanjutan dengan proxy Anda.'];
     else verdict = ['ok', 'Server Gemini terjangkau dari halaman ini. Jika Tes koneksi masih gagal, masalahnya ada di key/proyek, bukan jaringan.'];
     this.blocked = verdict[0] === 'err'; if (!this.blocked) this.netOk = true;
     const where = location.protocol + '//' + (location.host || '(lokal)'); const hint = /^(content|file):$/.test(location.protocol) ? ' Halaman dibuka dari berkas lokal; sebagian peramban HP membatasi jaringan untuk berkas lokal. Jika semua gagal, host file ini di GitHub Pages / Netlify Drop dan buka lewat https.' : '';
@@ -1821,17 +1855,6 @@ const AudioStudio = {
     for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, x[i])); dv.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true); }
     return new Blob([buf], { type: 'audio/wav' });
   },
-  lameReady: null,
-  loadLame() {
-    if (window.lamejs) return Promise.resolve();
-    if (this.lameReady) return this.lameReady;
-    this.lameReady = new Promise((res, rej) => {
-      const s = document.createElement('script'); s.src = 'lame.min.js';
-      s.onload = () => (window.lamejs ? res() : rej(new Error('lamejs tidak terdefinisi'))); s.onerror = () => { this.lameReady = null; rej(new Error('Encoder MP3 (lame.min.js) gagal dimuat. Pastikan file lame.min.js ada di folder yang sama dengan index.html.')); };
-      document.head.appendChild(s);
-    });
-    return this.lameReady;
-  },
   async encodeMp3(x, rate, kbps, onProgress = () => {}) {
     await this.loadLame(); const enc = new window.lamejs.Mp3Encoder(1, rate, kbps); const out = []; const B = 1152 * 8; const i16 = new Int16Array(B);
     for (let i = 0; i < x.length; i += B) {
@@ -2046,10 +2069,7 @@ const UI = {
   /* ---------- dashboard ---------- */
   async renderDashboard() {
     const p = App.project; const st = p.stats || {}; const done = p.scenes.filter((s) => s.audio.status === 'done').length;
-    $('#dbTitle').textContent = p.title || 'Tanpa judul'; $('#dbSub').textContent = `${p.scenes.length} scene · suara ${vInfo(p.voice.name).nama} · diperbarui ${new Date(p.updatedAt).toLocaleString('id-ID')}`;
-    const projects = await Storage.listProjects(); const totalDone = projects.reduce((a, q) => a + ((q.id === p.id ? done : (q.stats || {}).done) || 0), 0);
-    const apiTxt = !Sys.key ? 'Belum terhubung' : Sys.validated ? 'Terhubung' : 'Belum divalidasi';
-    $('#dbStats').innerHTML = [['Scene proyek aktif', p.scenes.length], ['Scene sudah jadi', `${done}/${p.scenes.length}`], ['Total scene jadi (semua proyek)', totalDone], ['API', apiTxt]].map(([a, b]) => `<div class="stat"><small>${a}</small><b>${esc(b)}</b></div>`).join('');
+    const projects = await Storage.listProjects();
     $('#dbRecent').innerHTML = projects.length ? projects.slice(0, 6).map((q) => `<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow"><b>${esc(q.title || 'Tanpa judul')}</b>${q.id === p.id ? ' <span class="chip ok">aktif</span>' : ''}<div class="muted small">${(q.stats || {}).scenes || 0} scene · ${(q.stats || {}).done || 0} jadi · ${new Date(q.updatedAt).toLocaleDateString('id-ID')}</div></div><button class="btn sm" data-act="openProject" data-pid="${q.id}">Buka</button></div>`).join('') : '<span class="muted">Belum ada proyek.</span>';
     $('#dbActivity').innerHTML = Activity.list.length ? Activity.list.slice(0, 8).map((a) => `<div style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="muted">${new Date(a.t).toLocaleTimeString('id-ID')}</span> ${esc(a.text)}</div>`).join('') : '<span class="muted">Belum ada aktivitas.</span>';
   },
@@ -2174,10 +2194,14 @@ const UI = {
   voiceLabels() { $('#vGapV').textContent = $('#vGap').value; },
 
   /* ---------- settings ---------- */
+  renderKeyCard() {
+    const i = $('#stKey'); if (document.activeElement !== i && (!i.value || i.value === i.dataset.saved)) { i.value = i.dataset.saved = Sys.key || ''; $('#stRemember').checked = !!localStorage.getItem('sann.key'); }
+    const b = $('#stBase'); if (document.activeElement !== b) b.value = Settings.v.apiBase || '';
+    const st = $('#stKeyStatus'); if (!st.querySelector('.busy') && !st.querySelector('div')) st.innerHTML = !Sys.key ? '<span class="chip">belum ada key</span>' : Sys.validated ? '<span class="chip ok">tervalidasi pada sesi ini</span>' : '<span class="chip warn">tersimpan, belum divalidasi</span>';
+  },
   async renderSettings() {
-    const S = Settings.v; $('#stKey').value = Sys.key; $('#stRemember').checked = !!localStorage.getItem('sann.key'); $('#stBase').value = S.apiBase || ''; $('#stQuota').value = String(S.dailyReq || 0); $('#stDuet').value = String(S.duet || 0); try { UI.renderDuetStatus(); } catch (e) { /* noop */ } try { UI.renderQuota(); } catch (e) { /* noop */ } $('#stAModel').value = S.analysisModel; $('#stTModel').value = S.ttsModel; $('#stStyle').value = S.styleMethod; $('#stSchema').value = S.voiceSchema;
+    this.renderKeyCard(); const S = Settings.v; $('#stQuota').value = String(S.dailyReq || 0); $('#stDuet').value = String(S.duet || 0); try { UI.renderDuetStatus(); } catch (e) { /* noop */ } try { UI.renderQuota(); } catch (e) { /* noop */ } $('#stAModel').value = S.analysisModel; $('#stTModel').value = S.ttsModel; $('#stStyle').value = S.styleMethod; $('#stSchema').value = S.voiceSchema;
     $('#stNorm').value = String(S.normalize); $('#stTrim').value = String(S.trim); $('#stFade').value = S.fadeMs; $('#stReqGap').value = S.reqGapMs; $('#stMp3').value = String(S.mp3Kbps);
-    $('#stKeyStatus').innerHTML = !Sys.key ? '<span class="chip">belum ada key</span>' : Sys.validated ? '<span class="chip ok">tervalidasi pada sesi ini</span>' : '<span class="chip warn">tersimpan, belum divalidasi</span>';
     const e = await Storage.estimate(); const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
     $('#stStorage').innerHTML = `<div class="kv"><span>Mode</span><span>${e.persistent ? 'IndexedDB permanen' : 'memori sementara'}</span><span>Proyek</span><span>${e.projects}</span><span>Cache audio</span><span>${e.audioCount} scene · ${mb(e.audioBytes)}</span><span>Kuota browser</span><span>${e.usage != null ? mb(e.usage) + ' / ' + mb(e.quota) : 'tidak diketahui'}</span></div>`;
     const u = Sys.usage; $('#stUsage').innerHTML = `<div class="kv"><span>Request API</span><span>${u.requests} (error ${u.errors})</span><span>Karakter TTS</span><span>${u.ttsChars}</span><span>Audio dihasilkan</span><span>${(u.audioSec || 0).toFixed(1)} dtk</span><span>Token teks (analisis)</span><span>${u.tokensIn} masuk / ${u.tokensOut} keluar</span><span>Model TTS dikenali</span><span>skema suara: ${esc(JSON.stringify(S.schemaOk))}</span><span>Mode arahan gaya</span><span>${Direction.useMeta() ? 'speech_metadata.style' : 'awalan teks'}</span></div>`;
@@ -2317,13 +2341,13 @@ UI.actions = {
     UI.renderBanners(); UI.renderSettingsNet && UI.renderSettingsNet();
   },
   diagKey() { return UI.runDiag('#stKeyStatus', $('#stKey').value); },
-  saveKeyNoCheck() { if (UI.skipValidate($('#stKey').value, $('#stRemember').checked)) UI.renderSettings(); },
+  saveKeyNoCheck() { if (UI.skipValidate($('#stKey').value, $('#stRemember').checked)) { $('#stKeyStatus').innerHTML = ''; UI.renderSettings(); UI.renderDashboard(); } },
   async validateKey() {
     const ck = Sys.cleanKey($('#stKey').value); if (!ck.ok) return toast(ck.msg, 'warn'); const k = ck.key; $('#stKeyStatus').innerHTML = '<span class="chip busy">memvalidasi…</span>';
-    try { const m = await Sys.validateKey(k); Sys.saveKey(k, $('#stRemember').checked); Sys.validated = true; UI.modelsCache = m; UI.renderApi(); UI.renderSettings(); toast(`Key valid (${m.length} model terlihat).`, 'ok'); }
+    try { const m = await Sys.validateKey(k); Sys.saveKey(k, $('#stRemember').checked); Sys.validated = true; UI.modelsCache = m; $('#stKey').dataset.saved = $('#stKey').value = k; $('#stKeyStatus').innerHTML = ''; UI.renderApi(); UI.renderSettings(); UI.renderDashboard(); toast(`Key valid (${m.length} model terlihat).`, 'ok'); }
     catch (e) { $('#stKeyStatus').innerHTML = `<span class="chip err">gagal</span> ${esc(e.message)}`; }
   },
-  forgetKey() { Sys.forgetKey(); $('#stKey').value = ''; UI.renderApi(); UI.renderSettings(); toast('API key dihapus dari browser ini.', 'ok'); },
+  forgetKey() { Sys.forgetKey(); $('#stKey').value = $('#stKey').dataset.saved = ''; $('#stKeyStatus').innerHTML = ''; setTimeout(() => UI.renderDashboard(), 0); UI.renderApi(); UI.renderSettings(); toast('API key dihapus dari browser ini.', 'ok'); },
   async listModels() {
     const ok = await Sys.ensureKey(() => UI.actions.listModels(), 'Memuat daftar model membutuhkan API key.'); if (!ok) return;
     try {
@@ -2900,7 +2924,7 @@ UI.pipeState = function () {
     { t: 'Naskah', ok: words > 0, d: words ? words + ' kata' : 'kosong', label: 'Tempel naskah', hint: 'Mulai dengan menempel naskah skenario di Script Editor.', run: () => { UI.go('script'); setTimeout(() => $('#scText').focus(), 80); } },
     { t: 'Analisis', ok: total > 0, d: total ? total + ' scene' : 'belum', label: 'Analisis cerita', hint: 'Memisahkan narator, tokoh, dan arahan visual secara otomatis.', run: () => UI.actions.analyze() },
     { t: 'Suara', ok: total > 0 && !!p.voice.name, d: p.voice.name ? vInfo(p.voice.name).nama : '-', label: 'Atur suara tokoh', hint: 'Cek suara narator dan tiap tokoh di Voice Library.', run: () => UI.go('voices') },
-    { t: 'API', ok: keyOk, d: keyOk ? 'terhubung' : 'belum', label: 'Hubungkan API key', hint: 'Dibutuhkan untuk membuat suara. Tidak ada fallback suara robot.', run: () => { UI.go('settings'); UI.openKeyModal(null, 'Hubungkan Gemini API untuk mulai membuat suara.'); } },
+    { t: 'API', ok: keyOk, d: keyOk ? 'terhubung' : 'belum', label: 'Hubungkan API key', hint: 'Dibutuhkan untuk membuat suara. Tidak ada fallback suara robot.', run: () => { UI.go('dashboard'); setTimeout(() => { $('#keyCard').scrollIntoView({ block: 'center' }); $('#stKey').focus(); }, 80); } },
     { t: 'Generate', ok: all, d: total ? done + '/' + total : '-', label: 'Generate suara', hint: `${total - done} scene belum jadi. Baris yang sudah tersimpan tidak memakai kuota lagi.`, run: () => UI.actions.genEpisode() },
     { t: 'Ekspor', ok: false, d: all ? 'siap' : 'menunggu', label: 'Unduh paket animator', hint: 'ZIP berisi master audio, subtitle SRT, dan timeline.', run: () => UI.actions.expPack() },
   ];
@@ -2917,11 +2941,11 @@ UI.renderDash2 = function () {
   const ring = (lab, val, pc, col) => `<div class="ringc"><div class="ring" style="--p:${Math.max(0, Math.min(100, pc))};--c:${col}"><span>${Math.round(pc)}%</span></div><div><small>${lab}</small><b>${esc(val)}</b></div></div>`;
   $('#rings').innerHTML = ring('Scene jadi', `${S.done} / ${S.total}`, pct, 'var(--cy)') + ring('Durasi audio', mmss(dur), tgt ? Math.min(100, 100 * dur / (tgt[1] * Math.max(1, new Set(p.scenes.map((s) => s.ep)).size))) : pct, 'var(--accent)') + ring('Kuota hari ini', l ? `${used} / ${l}` : `${used} (tanpa batas)`, l ? 100 * used / l : Math.min(100, used / 2), l && used >= l ? 'var(--err)' : 'var(--ok)') + ring('Koneksi', S.keyOk ? 'API siap' : (Sys.blocked ? 'terblokir' : 'belum'), S.keyOk ? 100 : 0, S.keyOk ? 'var(--ok)' : 'var(--warn)');
   const IC = { doc: 'M7 3h8l4 4v14H7zM15 3v4h4', spark: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', mic: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4', bolt: 'M13 2L4 14h7l-1 8 9-12h-7z', down: 'M12 3v12m0 0l-4-4m4 4l4-4M5 20h14', shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', net: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01', wave: 'M3 12h2l2-6 3 12 3-9 2 5 2-2h4' };
-  const T = [['doc', 'Naskah', 'Tempel & lihat peta pembacaan', 'data-go="script"'], ['spark', 'Analisis cerita', 'Pisahkan narator & tokoh', 'data-act="analyze"'], ['mic', 'Suara tokoh', 'Atur dan uji tiap suara', 'data-go="voices"'], ['bolt', 'Generate', 'Hanya yang belum jadi', 'data-act="genEpisode"'], ['down', 'Paket animator', 'Master + SRT + timeline', 'data-act="expPack"'], ['shield', 'Cadangan', 'Simpan proyek ke ZIP', 'data-act="backupExport"'], ['net', 'Diagnosa jaringan', 'Cek koneksi ke Gemini', 'data-act="netDiag"']];
+  const T = [['doc', 'Naskah', 'Tempel & lihat peta pembacaan', 'data-go="script"'], ['spark', 'Analisis cerita', 'Pisahkan narator & tokoh', 'data-act="analyze"'], ['mic', 'Suara tokoh', 'Atur dan uji tiap suara', 'data-go="voices"'], ['bolt', 'Generate', 'Hanya yang belum jadi', 'data-act="genEpisode"'], ['down', 'Paket animator', 'Master + SRT + timeline', 'data-act="expPack"'], ['shield', 'Cadangan', 'Simpan proyek ke ZIP', 'data-act="backupExport"']];
   const bw = $('#bkWarn'); if (bw) { const days = Settings.v.lastBackup ? (Date.now() - Settings.v.lastBackup) / 864e5 : Infinity; bw.innerHTML = (S.done > 0 && days > 3) ? `<div class="banner"><b>Belum ada cadangan${isFinite(days) ? ' dalam ' + Math.floor(days) + ' hari' : ''}.</b> Data proyek hanya tersimpan di browser ini; unduh cadangan supaya aman bila browser dibersihkan atau ganti HP.<div style="margin-top:8px"><button class="btn sm pri" data-act="backupExport">Unduh cadangan sekarang</button></div></div>` : ''; }
   $('#tiles').innerHTML = T.map(([ic, t, d, at]) => `<button type="button" class="tile" ${at}><span class="ti"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg></span><b>${t}</b><small>${d}</small></button>`).join('');
 };
-const _rdash = UI.renderDashboard; UI.renderDashboard = async function () { await _rdash.apply(this, arguments); this.renderDash2(); };
+const _rdash = UI.renderDashboard; UI.renderDashboard = async function () { await _rdash.apply(this, arguments); this.renderDash2(); this.renderKeyCard(); };
 UI.renderFoot = function () {
   const el = $('#foot'); if (!el) return; const yr = new Date().getFullYear();
   el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.0</div>`;
@@ -3207,7 +3231,7 @@ Cast.FEMALE.splice(0, Cast.FEMALE.length, 'Kore', 'Zephyr', 'Gacrux', 'Aoede', '
   $('#pnNum').checked = Settings.v.normNum !== false; $('#pnNum').addEventListener('change', (e) => { Settings.v.normNum = e.target.checked; Settings.save(); UI.refreshStatuses(); });
   // D) Pra-periksa + preset gaya cerita
   const pc = document.createElement('div'); pc.className = 'card'; pc.id = 'preCard';
-  pc.innerHTML = '<h3>🔍 Pra-periksa naskah</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn pri sm" data-act="preCheck">Periksa naskah</button></div><div id="preOut" class="small"></div><div class="small muted" style="margin:10px 0 4px">Preset gaya cerita (mengatur gaya narator, kecepatan, dan jeda):</div><div class="row" style="gap:6px;flex-wrap:wrap" id="presetRow"></div>';
+  pc.innerHTML = '<h3>🔍 Pra-periksa naskah</h3><div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn pri sm" data-act="preCheck">Periksa naskah</button></div><div id="preOut" class="small"></div><div class="row" style="gap:6px;flex-wrap:wrap" id="presetRow"></div>';
   st.insertBefore(pc, $('#masterCard'));
   const issues = () => {
     const p = App.project; const o = []; const sc = p.script || '';
@@ -3611,7 +3635,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     t('Emosi lokal: sapaan ramah → Happy, desakan waktu bukan Excited', () => { const keep = Settings.v.autoEmo; Settings.v.autoEmo = 1; try { const f = (text) => Screenplay.perform({ text, dir: '', start: 0, end: text.length, kind: 'dialog' }, { role: 'MAYA', kind: 'dialog' }, { emotion: 'Neutral', intensity: 3 }); const a = f('Selamat datang, silakan duduk.'); const b = f('Kita tidak punya waktu lagi!'); return { ok: a.emotion === 'Happy' && b.emotion === 'Serious', d: a.emotion + ' / ' + b.emotion }; } finally { Settings.v.autoEmo = keep; } });
     t('Pergeseran nada +3 st: durasi tetap, frekuensi naik ±19%', () => { const x = sine(200, 1); const y = AudioProc.pitch(x, 3); const r = zc(y, 24000) / zc(x, 24000); return { ok: Math.abs(y.length - x.length) <= 2 && Math.abs(r - 1.189) < 0.08, d: 'rasio ' + r.toFixed(3) }; });
     t('Tab Suara: setiap kartu punya kelompok tab', () => { const kids = [...document.querySelector('#v-voices').children].filter((c) => !c.classList.contains('vtabs')); return { ok: kids.every((c) => c.dataset.vt), d: kids.length + ' kartu' }; });
-    t('Setelan: tiap kartu punya tab dan hanya satu tab tampil sekaligus', () => { const sv = document.querySelector('#v-settings'); const kids = [...sv.children].filter((c) => !c.classList.contains('stabs')); return { ok: kids.length >= 8 && kids.every((c) => c.dataset.st) && ['api', 'audio', 'data', 'diag'].every((k) => kids.some((c) => c.dataset.st === k)), d: kids.length + ' kartu' }; });
+    t('Setelan: tiap kartu punya tab dan hanya satu tab tampil sekaligus', () => { const sv = document.querySelector('#v-settings'); const kids = [...sv.children].filter((c) => !c.classList.contains('stabs')); return { ok: kids.length >= 7 && kids.every((c) => c.dataset.st) && ['api', 'audio', 'data', 'diag'].every((k) => kids.some((c) => c.dataset.st === k)), d: kids.length + ' kartu' }; });
     t('Encoder MP3 tertanam di index.html (tidak butuh lame.min.js)', () => { const e = document.getElementById('lameSrc'); return { ok: !!e && e.textContent.length > 100000 && e.textContent.includes('Mp3Encoder'), d: e ? Math.round(e.textContent.length / 1024) + ' KB' : 'tidak ada' }; });
     t('Dubbing: potong & rakit ulang naskah, struktur tetap', () => { const sc = 'ADEGAN 1\nVISUAL: Dapur "x".\nNARATOR: "Malam itu sunyi."\nRIN (menangis pelan): "Aku takut. Sungguh!"'; const o = window.__dub.segments(sc); const out = o.segs.map((x) => '[EN] ' + x.text); const nw = window.__dub.rebuild(o.lines, o.segs, out, 'en'); return { ok: o.segs.length === 2 && nw === 'ADEGAN 1\nVISUAL: Dapur "x".\nNARATOR: "[EN] Malam itu sunyi."\nRIN (menangis pelan): "[EN] Aku takut. Sungguh!"', d: o.segs.length + ' bagian' }; });
     t('Dubbing: tanda kutip dalam terjemahan dinetralkan, titik Jepang jadi titik biasa', () => ({ ok: window.__dub.post('Dia bilang "ya"。 Baik！', 'ja') === "Dia bilang 'ya'. Baik!", d: window.__dub.post('Dia bilang "ya"。 Baik！', 'ja') }));
@@ -3635,7 +3659,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const sv = document.querySelector('#v-settings'); if (!sv) return;
   const GROUP = (c) => { const h = ((c.querySelector('h3,h2') || {}).textContent || '').toLowerCase(); return /api|model/.test(h) ? 'api' : /audio|kuota/.test(h) ? 'audio' : /diagnostik/.test(h) ? 'diag' : 'data'; };
   [...sv.children].forEach((c) => c.setAttribute('data-st', GROUP(c)));
-  const T = [['api', 'API & Model'], ['audio', 'Audio'], ['data', 'Data'], ['diag', 'Uji']];
+  const T = [['api', 'Model'], ['audio', 'Audio'], ['data', 'Data'], ['diag', 'Uji']];
   sv.insertAdjacentHTML('afterbegin', '<div class="row stabs" style="gap:8px;margin:4px 0 10px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px">' + T.map(([k, n]) => `<button class="btn sm" style="white-space:nowrap" data-act="setTab" data-t="${k}">${n}</button>`).join('') + '</div>');
   const css = document.createElement('style'); css.textContent = T.map(([k]) => `#v-settings[data-tab=${k}]>[data-st]:not([data-st=${k}])`).join(',') + '{display:none!important}'; document.head.appendChild(css);
   let lastSet = 0; const set = (k) => { lastSet = Date.now(); sv.dataset.tab = k; sv.querySelectorAll('.stabs .btn').forEach((b) => b.classList.toggle('pri', b.dataset.t === k)); };
@@ -3645,7 +3669,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 1.7 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.0 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3951,7 +3975,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   };
   const NOTE = () => `<div class="muted" style="margin-top:4px">Ini perkiraan: Google tidak menyediakan cara membaca sisa kuota. ${Settings.v.rpdSource === 'google' ? 'Batas ' + rpd() + ' berasal dari pesan Google.' : 'Angka awal 10/hari (3/menit) adalah laporan pengguna akun gratis, bukan angka resmi.'} Cek batas akun Anda di <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener">AI Studio</a>. Memasukkan key tidak dibatasi. Hitungan harian berganti tengah malam waktu Pasifik (sekitar pukul 14.00–15.00 WIB).</div>`;
   const place = (id, parent, pos) => { if (parent) parent.insertAdjacentHTML(pos, `<div id="${id}" class="small" style="margin-top:8px"></div>`); };
-  place('qiSet', $('#stKeyStatus'), 'afterend'); place('qiKey', $('#mKeyMsg'), 'afterend'); place('qiStudio', $('#quotaChip').parentElement, 'afterend');
+  place('qiSet', $('#quotaUsed').closest('.grid'), 'afterend'); place('qiKey', $('#mKeyMsg'), 'afterend'); place('qiStudio', $('#quotaChip').parentElement, 'afterend');
   $('#qiSet').insertAdjacentHTML('afterend', '<div class="row small" style="gap:8px;margin-top:8px;flex-wrap:wrap"><label for="stRpd">Batas permintaan suara per hari menurut AI Studio</label><input type="number" id="stRpd" min="0" style="max-width:110px"></div>');
   function paintQuota() { try { const h = summary(); $('#qiSet').innerHTML = h + NOTE(); $('#qiStudio').innerHTML = h; $('#qiKey').innerHTML = h + NOTE(); const i = $('#stRpd'); if (document.activeElement !== i) i.value = rpd(); } catch (e) { /* proyek belum siap */ } }
   $('#stRpd').addEventListener('change', (e) => { Settings.v.rpd = Math.max(0, +e.target.value || 0); Settings.v.rpdSource = 'user'; Settings.v.exhausted = ''; Settings.save(); paintQuota(); });
@@ -4004,7 +4028,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 1.7';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.0';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4087,5 +4111,27 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 <script>
 /* ---- Dipasang terakhir: buka kunci audio HP untuk semua tombol yang memutar suara ---- */
 ['audition', 'previewVoice', 'previewFirst', 'previewScene', 'castTest', 'duetTest', 'playLine'].forEach((n) => { const f = UI.actions[n]; if (f) UI.actions[n] = function (...a) { window.__unlockAudio(); return f.apply(this, a); }; });
+</script>
+<script>
+/* ---- Tempel & hapus naskah ---- */
+(() => {
+  const box = $('#scText'); let prev = '';
+  const put = (v) => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
+  const undo = (on) => $('[data-act=scUndo]').classList.toggle('hide', !on);
+  UI.actions.scPaste = async () => {
+    let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) { box.focus(); return toast('Peramban tidak mengizinkan akses papan klip. Tekan lama di kotak naskah lalu pilih Tempel.', 'warn', 7000); }
+    if (!t.trim()) return toast('Papan klip kosong. Salin naskahnya dulu.', 'warn');
+    if (box.value.trim() && !(await UI.ask('Ganti naskah yang ada dengan isi papan klip?'))) return;
+    prev = box.value; put(t); undo(!!prev.trim()); toast('Naskah ditempel.', 'ok');
+  };
+  UI.actions.scClear = async () => {
+    if (!box.value) return toast('Naskah sudah kosong.', 'warn');
+    if (!(await UI.ask('Hapus semua teks naskah?'))) return;
+    prev = box.value; put(''); undo(true); toast('Naskah dihapus. Bisa dikembalikan lewat tombol Kembalikan.', 'ok');
+  };
+  UI.actions.scUndo = () => { put(prev); undo(false); toast('Naskah dikembalikan.', 'ok'); };
+  const op = UI.actions.openProject; UI.actions.openProject = function () { undo(false); prev = ''; return op.apply(this, arguments); };
+  const np = UI.actions.newProject; UI.actions.newProject = function () { undo(false); prev = ''; return np.apply(this, arguments); };
+})();
 </script>
 </body></html>

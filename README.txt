@@ -1,6 +1,6 @@
 SANNMAUL Director Studio Pro — paket aplikasi (bisa dipasang di layar utama)
 
-ISI: index.html (encoder MP3 sudah tertanam; lame.min.js tetap disertakan sebagai cadangan, lisensi LGPL: lame.LICENSE.txt), manifest.webmanifest, sw.js, folder icons/  → semuanya harus diunggah BERSAMA dalam satu folder.
+ISI: index.html (encoder MP3 lamejs sudah tertanam, lisensi LGPL: lame.LICENSE.txt), manifest.webmanifest, sw.js, folder icons/  → semuanya harus diunggah BERSAMA dalam satu folder.
 
 PEMASANGAN BUTUH ALAMAT https. Tidak bisa dari file lokal atau pratinjau Claude.
 
@@ -23,6 +23,12 @@ PENTING
   di tempat lama: Settings → Cadangan proyek → Unduh; di alamat baru: Settings → Pulihkan dari cadangan.
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
+
+VERSI 2.0
+- Tampilan baru dan ikon baru. Huruf Orbitron & Exo 2 dimuat dari Google Fonts (tanpa internet pertama kali, dipakai huruf bawaan HP).
+- API key sekarang di Dashboard.
+- Script Editor: tombol Tempel, Hapus semua naskah, dan Kembalikan.
+- Dibuang: berkas ganda (ikon di folder utama, lame.min.js yang sudah tertanam) dan kode lama yang tidak terpakai.
 
 VERSI 1.7
 - Nama aplikasi menjadi SANNMAUL Director Studio Pro (data proyek tetap).
