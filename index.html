@@ -473,7 +473,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
             <select id="scLang"><option value="id">Indonesia</option><option value="en">English</option><option value="mix">Campuran (ID + EN)</option></select></div>
         </div>
         <label class="f" for="scText" style="margin-top:12px">Naskah asli (tidak pernah diubah oleh analisis)</label>
-        <div class="row sctools"><button class="btn sm" type="button" data-act="scPaste">Tempel</button><button class="btn sm dng" type="button" data-act="scClear">Hapus semua naskah</button><button class="btn sm hide" type="button" data-act="scUndo">Kembalikan naskah</button></div>
+        <div class="row sctools"><button class="btn sm" type="button" data-act="scPaste">Tempel</button><button class="btn sm" type="button" data-act="scCopy">Salin naskah</button><button class="btn sm dng" type="button" data-act="scClear">Hapus semua naskah</button><button class="btn sm hide" type="button" data-act="scUndo">Kembalikan naskah</button></div>
         <textarea id="scText" rows="14" placeholder="Tempel cerita atau script lengkap di sini…"></textarea>
         <div class="row" style="margin-top:10px">
           <span class="muted small" id="scCount"></span><span class="chip" id="scFormat"></span><span class="sp" style="flex:1"></span>
@@ -1315,7 +1315,8 @@ const Pron = {
     t = t.replace(/^[ \t]*[A-Z][A-Z0-9 ._'-]{1,30}:[ \t]*/gm, '').replace(/\([^)\n]{0,160}\)/g, ' ').replace(/[\"“”„]/g, '');
     t = t.split('\n').map((l) => { const L = l.replace(/[^A-Za-zÀ-ÿ]/g, ''); if (L.length >= 3 && (L.replace(/[^A-ZÀ-Ý]/g, '').length / L.length) > 0.6) { l = l.toLowerCase().replace(/(^\s*|[.!?…]\s+)([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()); } return l; }).join('\n');
     t = t.replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
-    return t.replace(/[A-ZÀ-Ý]{2,}/g, (w) => w[0] + w.slice(1).toLowerCase()).trim() || String(text);
+    // kata teriakan dikecilkan; singkatan (TV, DNA, KPK, UMKM) dibiarkan agar dieja benar
+    return t.replace(/[A-ZÀ-Ý]{4,}/g, (w) => ((w.match(/[AEIOUÀ-Ý]/g) || []).length / w.length > 0.25 ? w[0] + w.slice(1).toLowerCase() : w)).trim() || String(text);
   },
   replace(text, p) {
     let out = text; for (const e of (p.pron || [])) { if (!e.approved || !e.from || !e.to) continue; out = out.replace(this.rx(e.from), () => e.to); }
@@ -1436,6 +1437,7 @@ const EmotionIntel = {
    DSP controls (speed, pitch, pause after) are applied locally by the Audio Processing Engine.
    ============================================================ */
 const Direction = {
+  DICTION: 'natural, clear diction',
   effective(scene, project, mode = App.mode) {
     const ai = scene.ai || {}; const u = scene.user || {}; const d = project.defaults;
     const e = {
@@ -1470,6 +1472,7 @@ const Direction = {
     if (u.dir && u.delivery && !u.ovEmo) bits.push(String(u.delivery).split(/\s+/).slice(0, 8).join(' '));
     else bits.push(SH[EmotionIntel.valid(u.emotion)] || '');
     if (u.pace === 'slow') bits.push('slowly'); else if (u.pace === 'fast') bits.push('a bit faster');
+    bits.push(Direction.DICTION);
     return bits.filter(Boolean).join(', ');
   },
 
@@ -1765,7 +1768,7 @@ const AudioProc = {
   },
   pitch(x, st) { if (Math.abs(st) < 0.01) return x; const f = Math.pow(2, st / 12); return this.wsola(this.resample(x, f), 1 / f); },
   process(x, { speed = 1, pitch = 0 } = {}) { let y = x; if (Math.abs(pitch) >= 0.01) y = this.pitch(y, pitch); if (Math.abs(speed - 1) >= 0.005) y = this.wsola(y, speed); return y; },
-  trimEdges(x, rate, keepMs = 80, thr = 0.008) {
+  trimEdges(x, rate, keepMs = 120, thr = 0.004) {
     const w = Math.max(1, Math.round(rate * 0.01)); let a = 0; let b = x.length;
     const rms = (i) => { let s = 0; const e = Math.min(x.length, i + w); for (let k = i; k < e; k++) s += x[k] * x[k]; return Math.sqrt(s / Math.max(1, e - i)); };
     while (a < x.length - w && rms(a) < thr) a += w; while (b > a + w && rms(b - w) < thr) b -= w;
@@ -1944,7 +1947,7 @@ const Gen = {
         for (const q of cp) { for (let j = 0; j < q.length; j++) pcm[o + j] = Math.max(-32768, Math.min(32767, Math.round(q[j] * 32767))); o += q.length; }
         rec = { pcm: pcm.buffer, rate, ts: Date.now() }; await Storage.audioPut(p.id, key, rec);
       }
-      rate = rec.rate; parts.push({ x: AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 70), u });
+      rate = rec.rate; parts.push({ x: AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 110), u });
     }
     const gapMs = (q, nx) => (nx.beat > 0 ? 380 : nx.kind === 'cta' || nx.kind === 'title' || q.kind === 'title' ? 520 : q.role === nx.role ? 190 : 300);
     let total = 0; const gaps = parts.map((q, i) => (i + 1 < parts.length ? Math.round(rate * gapMs(q.u, parts[i + 1].u) / 1000) : 0)); parts.forEach((q, i) => { total += q.x.length + gaps[i]; });
@@ -2231,7 +2234,7 @@ const SAMPLE_ID = 'Selamat datang. Ini adalah contoh suara narator untuk ceritam
 const nowStamp = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
 
 async function setProject(p) {
-  p.pron = p.pron || []; if (p.voice && p.voice.baseStyle === 'hangat, bercerita seperti pendongeng audiobook Indonesia') p.voice.baseStyle = ''; p.defaults = p.defaults || { speed: 1, pitch: 0, gap: 600 }; p.voice = p.voice || { name: 'Algieba', baseStyle: '', presetId: null }; p.scenes = p.scenes || []; p.mode = 'auto'; if (p.narArch === undefined && p.voice.name === 'Algieba') p.narArch = 'pendongeng';
+  p.pron = p.pron || []; if (p.voice && p.voice.baseStyle === 'hangat, bercerita seperti pendongeng audiobook Indonesia') p.voice.baseStyle = ''; p.defaults = p.defaults || { speed: 1, pitch: 0, gap: 600 }; p.voice = p.voice || { name: 'Algieba', baseStyle: '', presetId: null }; p.scenes = p.scenes || []; p.mode = 'auto'; if (p.narArch === undefined && p.voice.name === 'Algieba') { p.narArch = 'bapak'; p.voice.name = 'Charon'; }
   if (p.v13 !== 1) { p.defaults.speed = 1; p.defaults.pitch = 0; p.scenes.forEach((s) => { if (s.user) { delete s.user.speed; delete s.user.pitch; } }); Object.values(p.cast || {}).forEach((c) => { delete c.pitch; }); p.v13 = 1; }
   if (p.v15 !== 1) { p.scenes.forEach((s) => { if (s.user) ['emotion', 'intensity', 'delivery', 'pace', 'pauseStyle', 'speed', 'pitch'].forEach((k) => delete s.user[k]); }); p.defaults.speed = 1; p.defaults.pitch = 0; p.v15 = 1; }
   p.scenes.forEach((s) => { s.user = s.user || {}; s.audio = s.audio || { status: 'idle' }; if (s.audio.status === 'generating' || s.audio.status === 'queued') s.audio = s.audio.dur ? { ...s.audio, status: 'done' } : { status: 'idle' }; });
@@ -2580,7 +2583,7 @@ Gen.renderScene = async function (s, p, signal) {
       rec = { pcm: pcm.buffer, rate, ts: Date.now() }; await Storage.audioPut(p.id, L.key, rec); Quota.keys.add(L.key); Quota._pc.t = 0; Duet.learn(L.text.length, pcm.length / rate);
       const fl = this.lineFlags(pcm, rate, L.text); if (fl.length) p.lineQc[L.key] = fl; else delete p.lineQc[L.key];
     }
-    rate = rec.rate; let px = AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 70); parts.push({ x: px, u, key: L.key });
+    rate = rec.rate; let px = AudioProc.trimEdges(AudioProc.toFloat(new Int16Array(rec.pcm)), rec.rate, 110); parts.push({ x: px, u, key: L.key });
   }
   /* SFX: dimainkan tepat sebelum bagian berikutnya (atau setelah bagian terakhir) */
   const sfxFor = async (texts) => { const out = []; for (const t of texts || []) { const m = Sfx.match(p, t); if (!m) continue; let x = await Sfx.load(p, m.id); if (x) { if (x.length > rate * 1.5) x = x.subarray(0, Math.round(rate * 1.5)); out.push(x); } } return out; };
@@ -2956,7 +2959,7 @@ UI.renderDash2 = function () {
 const _rdash = UI.renderDashboard; UI.renderDashboard = async function () { await _rdash.apply(this, arguments); this.renderDash2(); this.renderKeyCard(); };
 UI.renderFoot = function () {
   const el = $('#foot'); if (!el) return; const yr = new Date().getFullYear();
-  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.1</div>`;
+  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.2</div>`;
 };
 Object.assign(UI.actions, {
   nextStep() { const S = UI.pipeState(); S.steps[S.cur].run(); },
@@ -3677,7 +3680,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.1 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.2 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3752,35 +3755,34 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     ibu: ['Ibu-ibu', 'W', 'Sulafat', 'motherly, caring, a little nagging', 'Aduh, sudah jam segini kok belum makan?'],
     kakek: ['Kakek', 'P', 'Algenib', 'very slow, frail, wise, with long breaths', 'Dahulu kala... waktu Kakek masih muda...'],
     nenek: ['Nenek', 'W', 'Gacrux', 'slow, tender, frail and soothing', 'Cucuku... sini, duduk dekat Nenek.'],
-    pendongeng: ['Narator pendongeng', 'P', 'Algieba', 'immersive storyteller, vivid, with suspenseful pauses', 'Pada suatu malam, ketika desa itu sudah terlelap...'],
-    pendongeng_p: ['Narator pendongeng (wanita)', 'W', 'Vindemiatrix', 'gentle immersive storyteller, vivid and soothing', 'Pada suatu hari, di tepi hutan yang tenang...'],
-    iklan: ['Penyiar iklan (pria)', 'P', 'Fenrir', 'high-energy punchy radio commercial, selling with a big smile', 'Promo spesial hari ini! Jangan sampai ketinggalan!'],
-    iklan_p: ['Penyiar iklan (wanita)', 'W', 'Laomedeia', 'cheerful punchy commercial, persuasive and bright', 'Diskon lima puluh persen, khusus minggu ini!'],
-    berita_l: ['Pembaca berita (pria)', 'P', 'Rasalgethi', 'formal neutral television news anchor, crisp and even', 'Selamat malam. Berikut berita utama hari ini.'],
-    berita_p: ['Pembaca berita (wanita)', 'W', 'Kore', 'formal neutral television news anchor, crisp and even', 'Pemirsa, kita awali dengan informasi terkini.'],
-    info: ['Pembawa informasi', 'P', 'Sadaltager', 'clear friendly explainer, patient and informative', 'Sekarang kita bahas bagaimana cara kerjanya.'],
-    info_p: ['Pembawa informasi (wanita)', 'W', 'Erinome', 'clear friendly explainer, patient and informative', 'Mari kita lihat langkah-langkahnya satu per satu.'],
   };
-  // dua nama per karakter: 20 pria + 20 wanita. [nama, umur]; baris ketiga = cocok untuk
+  // dua nama per karakter, masing-masing punya suara dasar dan ciri sendiri. [nama, umur, suara Gemini, ciri]
   const WHO = {
-    anak_l: [['Dika', 7], ['Rafi', 10], 'anak laki-laki, dongeng anak'], anak_p: [['Lala', 6], ['Kirana', 9], 'anak perempuan, dongeng anak'],
-    remaja_l: [['Rangga', 15], ['Alif', 17], 'remaja, cerita sekolah & aksi'], remaja_p: [['Salsa', 14], ['Nadia', 17], 'remaja, cerita sekolah & drama'],
-    genz_l: [['Kevin', 20], ['Rey', 23], 'anak muda Jaksel, vlog & podcast'], genz_p: [['Cindy', 19], ['Keisha', 22], 'anak muda Jaksel, vlog & iklan'],
-    muda_l: [['Arya', 26], ['Reza', 31], 'pria muda, dialog & motivasi'], muda_p: [['Tiara', 24], ['Amara', 30], 'wanita muda, dialog & romantis'],
-    bapak: [['Pak Hasan', 45], ['Pak Joko', 52], 'bapak-bapak, ayah, atasan'], ibu: [['Bu Rahayu', 40], ['Bu Lestari', 49], 'ibu-ibu, ibu rumah tangga, guru'],
-    kakek: [['Mbah Karto', 72], ['Opa Wiryo', 66], 'kakek, petuah & kisah lama'], nenek: [['Mbah Sumi', 74], ['Oma Ningsih', 65], 'nenek, dongeng sebelum tidur'],
-    pendongeng: [['Damar', 38], ['Ki Sastro', 58], 'narator dongeng, horor, sejarah'], pendongeng_p: [['Ratih', 34], ['Nyai Sekar', 55], 'narator dongeng & drama'],
-    iklan: [['Bobby', 27], ['Ferdi', 33], 'iklan, promo, MC acara'], iklan_p: [['Vina', 24], ['Sheila', 29], 'iklan, promo, MC acara'],
-    berita_l: [['Adrian', 34], ['Bramantyo', 48], 'pembaca berita & laporan resmi'], berita_p: [['Najwa', 32], ['Diana', 45], 'pembaca berita & laporan resmi'],
-    info: [['Ilham', 29], ['Dr. Surya', 44], 'penjelasan, edukasi, tutorial'], info_p: [['Maya', 28], ['Dr. Anita', 42], 'penjelasan, edukasi, tutorial'],
+    anak_l: [['Dika', 7, 'Puck', 'lively little boy, curious'], ['Rafi', 10, 'Sadachbia', 'cheerful young boy, playful'], 'dongeng & cerita anak'],
+    anak_p: [['Lala', 6, 'Leda', 'sweet little girl, playful'], ['Kirana', 9, 'Zephyr', 'bright young girl, cheerful'], 'dongeng & cerita anak'],
+    remaja_l: [['Rangga', 15, 'Fenrir', 'teenage boy, spirited'], ['Alif', 17, 'Umbriel', 'teenage boy, relaxed'], 'cerita sekolah & petualangan'],
+    remaja_p: [['Salsa', 14, 'Autonoe', 'teenage girl, chatty'], ['Nadia', 17, 'Laomedeia', 'teenage girl, expressive'], 'cerita sekolah & drama'],
+    genz_l: [['Kevin', 20, 'Zubenelgenubi', 'laid-back young Jakarta guy'], ['Rey', 23, 'Achird', 'friendly young guy, casual'], 'anak muda Jaksel, vlog & podcast'],
+    genz_p: [['Cindy', 19, 'Aoede', 'breezy young woman, casual'], ['Keisha', 22, 'Callirrhoe', 'easy-going young woman'], 'anak muda Jaksel, vlog & iklan'],
+    muda_l: [['Arya', 26, 'Iapetus', 'young man, confident'], ['Reza', 31, 'Orus', 'young man, firm and steady'], 'dialog, iklan, berita, penjelasan'],
+    muda_p: [['Tiara', 24, 'Despina', 'young woman, smooth and warm'], ['Amara', 30, 'Erinome', 'young woman, calm'], 'dialog, iklan, berita, penjelasan'],
+    bapak: [['Pak Hasan', 45, 'Charon', 'calm fatherly man'], ['Pak Joko', 52, 'Alnilam', 'firm mature man'], 'ayah, narator, berita, dokumenter'],
+    ibu: [['Bu Rahayu', 40, 'Sulafat', 'warm motherly woman'], ['Bu Lestari', 49, 'Kore', 'firm caring woman'], 'ibu, narator, berita, penjelasan'],
+    kakek: [['Mbah Karto', 72, 'Algenib', 'elderly man, unhurried'], ['Opa Wiryo', 66, 'Schedar', 'elderly man, calm and wise'], 'petuah & kisah lama'],
+    nenek: [['Mbah Sumi', 74, 'Gacrux', 'elderly woman, soft and unhurried'], ['Oma Ningsih', 65, 'Achernar', 'elderly woman, tender'], 'dongeng sebelum tidur'],
   };
-  const who = (b, i) => { const w = WHO[b]; const [nm, age] = w[i <= 2 ? i - 1 : 0]; return { name: i <= 2 ? nm : `${nm} (variasi ${i})`, age, fit: w[2] }; };
-  // tiap karakter punya 3 pilihan suara Gemini; cara bicaranya sama. Kunci: 'nenek', 'nenek~2', 'nenek~3'
-  const ALT = { anak_l: ['Sadachbia', 'Zubenelgenubi'], anak_p: ['Zephyr', 'Autonoe'], remaja_l: ['Puck', 'Umbriel'], remaja_p: ['Leda', 'Aoede'], genz_l: ['Umbriel', 'Achird'], genz_p: ['Callirrhoe', 'Laomedeia'], muda_l: ['Iapetus', 'Orus'], muda_p: ['Callirrhoe', 'Erinome'], bapak: ['Orus', 'Alnilam'], ibu: ['Vindemiatrix', 'Despina'], kakek: ['Enceladus', 'Schedar'], nenek: ['Vindemiatrix', 'Achernar'], pendongeng: ['Charon', 'Enceladus'], pendongeng_p: ['Sulafat', 'Achernar'], iklan: ['Puck', 'Sadachbia'], iklan_p: ['Zephyr', 'Autonoe'], berita_l: ['Schedar', 'Iapetus'], berita_p: ['Erinome', 'Pulcherrima'], info: ['Iapetus', 'Charon'], info_p: ['Kore', 'Sulafat'] };
-  const F = (k) => { const [b, n] = String(k || '').split('~'); const a = A[b]; if (!a) return a; const main = [a[2], ...ALT[b]]; const list = [...main, ...(a[1] === 'W' ? Cast.FEMALE : Cast.MALE).filter((v) => !main.includes(v))]; const i = Math.min(list.length, Math.max(1, +n || 1)); const w = who(b, i); return { k: i > 1 ? b + '~' + i : b, base: b, n: i, name: w.name, age: w.age, fit: w.fit, type: a[0], label: `${w.name} · ±${w.age} th`, g: a[1], voice: list[i - 1], style: a[3], sample: a[4] }; };
+  // karakter lama (penyiar iklan, pendongeng, berita, informasi) dialihkan ke karakter di atas
+  const OLD = { pendongeng: 'bapak', pendongeng_p: 'ibu', iklan: 'muda_l', iklan_p: 'muda_p', berita_l: 'bapak~2', berita_p: 'ibu~2', info: 'muda_l~2', info_p: 'muda_p~2' };
+  const canon = (k) => { const [b, n] = String(k || '').split('~'); if (!OLD[b]) return String(k || ''); return +n === 2 && !OLD[b].includes('~') ? OLD[b] + '~2' : OLD[b]; };
+  const F = (k) => {
+    const [b, n] = canon(k).split('~'); const a = A[b]; if (!a) return a; const w = WHO[b]; const i = Math.max(1, +n || 1); const two = [w[0], w[1]]; const own = two[i <= 2 ? i - 1 : 0];
+    const spare = i > 2 ? (a[1] === 'W' ? Cast.FEMALE : Cast.MALE).filter((v) => v !== w[0][2] && v !== w[1][2]) : [];
+    const j = i > 2 ? Math.min(i, spare.length + 2) : i; const voice = j > 2 ? spare[j - 3] : own[2]; const name = j > 2 ? `${own[0]} (variasi ${j})` : own[0];
+    return { k: j > 1 ? b + '~' + j : b, base: b, n: j, name, age: own[1], fit: w[2], type: a[0], label: `${name} · ±${own[1]} th`, g: a[1], voice, style: own[3], sample: a[4] };
+  };
   const ALL = () => Object.keys(A).flatMap((b) => [1, 2].map((i) => F(b + '~' + i)));
   // gaya cerita yang searah dengan tiap karakter (yang lain dinonaktifkan agar suara tidak bertabrakan)
-  const FIT = { anak_l: 'anak dongeng komedi aksi', anak_p: 'anak dongeng komedi aksi', remaja_l: 'komedi aksi drama romantis pod vlog olahraga', remaja_p: 'komedi aksi drama romantis pod vlog', genz_l: 'vlog pod komedi iklan', genz_p: 'vlog pod komedi iklan', muda_l: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor olahraga mc', muda_p: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor mc', bapak: 'dongeng dok sejarah motivasi drama info berita trailer pod misteri horor', ibu: 'dongeng anak drama info pod romantis meditasi', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', pendongeng: 'dongeng anak horor misteri drama aksi sejarah puisi trailer dok romantis', pendongeng_p: 'dongeng anak horor misteri drama romantis sejarah puisi meditasi', iklan: 'iklan mc vlog olahraga trailer', iklan_p: 'iklan mc vlog', berita_l: 'berita info dok sejarah', berita_p: 'berita info dok sejarah', info: 'info dok berita motivasi sejarah pod', info_p: 'info dok berita motivasi sejarah pod' };
+  const FIT = { anak_l: 'anak dongeng komedi aksi', anak_p: 'anak dongeng komedi aksi', remaja_l: 'komedi aksi drama romantis pod vlog olahraga', remaja_p: 'komedi aksi drama romantis pod vlog', genz_l: 'vlog pod komedi iklan', genz_p: 'vlog pod komedi iklan', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', };
   const fits = (k, preset) => { const b = String(k || '').split('~')[0]; return !FIT[b] || FIT[b].split(' ').includes(preset); };
   const speakers = (p) => Screenplay.parse(p.script).speakers.filter((x) => x.name !== 'NARATOR');
   const many = (p) => Settings.v.readMode !== 'single' && speakers(p).length > 3;
@@ -3794,8 +3796,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (/^(KAKEK|OPA|ENGKONG)\b/.test(n)) return 'kakek'; if (/^(NENEK|OMA)\b/.test(n)) return 'nenek'; if (/^(MBAH|EYANG)\b/.test(n)) return g('kakek', 'nenek');
     if (/^(PAK|BAPAK|AYAH|PAPA|OM|PAMAN)\b/.test(n)) return 'bapak'; if (/^(BU|IBU|MAMA|BUNDA|TANTE|EMAK)\b/.test(n)) return 'ibu';
     if (/^(ADIK|ADEK|DEDE|BOCAH|ANAK)\b/.test(n)) return g('anak_l', 'anak_p');
-    if (/REPORTER|PENYIAR|PEMBAWA BERITA|ANCHOR/.test(n)) return g('berita_l', 'berita_p'); if (/IKLAN|SPG|SALES|PROMOTOR/.test(n)) return g('iklan', 'iklan_p');
-    if (/HOST|PEMBAWA ACARA|NARASUMBER|PAKAR|DOKTER|GURU/.test(n) && !w) return 'info';
+    if (/REPORTER|PENYIAR|PEMBAWA BERITA|ANCHOR/.test(n)) return g('bapak~2', 'ibu~2'); if (/IKLAN|SPG|SALES|PROMOTOR/.test(n)) return g('muda_l', 'muda_p');
+    if (/HOST|PEMBAWA ACARA|NARASUMBER|PAKAR|DOKTER|GURU/.test(n) && !w) return 'muda_l~2';
     if (c.age === 'tua') return g('kakek', 'nenek'); if (c.age === 'dewasa') return g('bapak', 'ibu');
     const said = Screenplay.parse(p.script).blocks.filter((b) => b.role === name && b.kind === 'dialog').map((b) => b.text).join(' ');
     if (/\b(literally|which is|jujurly|bestie|vibes|healing|gue|lo)\b/i.test(said)) return g('genz_l', 'genz_p');
@@ -3804,12 +3806,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const E0 = Cast.ensure;
   Cast.ensure = function (p, re) {
     if (p.dubOf && p.cast) return false; // versi dubbing memakai pemeran yang sama persis dengan versi Indonesia
-    let ch = E0.call(this, p, re); if (!p.cast) return ch; const rows = Object.entries(p.cast); const used = new Set([p.voice && p.voice.name]); const live = new Set(speakers(p).map((x) => x.name));
+    let ch = E0.call(this, p, re); if (p.narArch && canon(p.narArch) !== p.narArch) { const o = F(p.narArch); p.narArch = o.k; p.voice.name = o.voice; p.voice.presetId = null; ch = true; } Object.values(p.cast || {}).forEach((c) => { if (c.arch && canon(c.arch) !== c.arch) { c.arch = F(c.arch).k; ch = true; } }); if (!p.cast) return ch; const rows = Object.entries(p.cast); const used = new Set([p.voice && p.voice.name]); const live = new Set(speakers(p).map((x) => x.name));
     // pilihan tangan dipakai persis; yang otomatis menghindari suara yang sudah terpakai
     for (const [r, c] of rows) if (live.has(r) && (!c.arch ? c.voice && c.auto === false : !c.archAuto)) used.add(F(c.arch) ? F(c.arch).voice : c.voice);
     for (const [r, c] of rows) {
       if (!live.has(r) || c.libApplied || (c.auto === false && !c.arch)) continue;
-      if (c.arch === undefined || c.archAuto) { const k = guess(r, c, p); const o = Array.from({ length: 16 }, (_, i) => F(k + '~' + (i + 1))); const pick = (o.find((x) => !used.has(x.voice)) || o[0]).k; if (c.arch !== pick) { c.arch = pick; ch = true; } c.archAuto = true; }
+      if (c.arch === undefined || c.archAuto) { const k = guess(r, c, p); const [kb, kn] = k.split('~'); const o = [...new Set([+kn || 1, ...Array.from({ length: 16 }, (_, i) => i + 1)])].map((i) => F(kb + '~' + i)); const pick = (o.find((x) => !used.has(x.voice)) || o[0]).k; if (c.arch !== pick) { c.arch = pick; ch = true; } c.archAuto = true; }
       const a = F(c.arch); if (!a) continue; c.gender = a.g; const v = a.voice; used.add(v);
       if (c.voice !== v) { c.voice = v; ch = true; }
       if (!c.styleEdited) c.style = a.style;
@@ -3861,8 +3863,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     pickVoice(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); setNarrator(App.project, el.dataset.v); changed(); UI.renderVoices(); UI.renderStudio(); },
     async previewVoice(el) {
       if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); const ok = await Sys.ensureKey(() => UI.actions.previewVoice(el), 'Pratinjau suara membutuhkan API key.'); if (!ok) return;
-      const a = F(el.dataset.v); const p = App.project; const style = a.k === (F(p.narArch) || {}).k ? Cast.styleFor(p, 'NARATOR') : [a.style, !many(p) && fits(a.k, p.preset) ? window.__mood(p) : ''].filter(Boolean).join('; '); el.classList.add('dis');
-      try { await UI.playSample($('#voicePlayer'), `arch|${Settings.v.ttsModel}|${a.voice}|${hash(style)}|${a.k}`, () => TTS.synth({ text: a.sample, style, voice: a.voice, useMeta: Direction.useMeta() })); }
+      const a = F(el.dataset.v); const p = App.project; const style = a.k === (F(p.narArch) || {}).k ? Cast.styleFor(p, 'NARATOR') : [a.style, !many(p) && fits(a.k, p.preset) ? window.__mood(p) : ''].filter(Boolean).join('; '); const say = style + ', ' + Direction.DICTION; el.classList.add('dis');
+      try { await UI.playSample($('#voicePlayer'), `arch|${Settings.v.ttsModel}|${a.voice}|${hash(say)}|${a.k}`, () => TTS.synth({ text: a.sample, style: say, voice: a.voice, useMeta: Direction.useMeta() })); }
       catch (e) { if (!isAbort(e)) toast(e.message, 'err', 8000); } finally { el.classList.remove('dis'); }
     },
   });
@@ -4053,7 +4055,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.1';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.2';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4154,6 +4156,11 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     if (!(await UI.ask('Hapus semua teks naskah?'))) return;
     prev = box.value; put(''); undo(true); toast('Naskah dihapus. Bisa dikembalikan lewat tombol Kembalikan.', 'ok');
   };
+  UI.actions.scCopy = async () => {
+    if (!box.value.trim()) return toast('Naskah masih kosong.', 'warn');
+    try { await navigator.clipboard.writeText(box.value); } catch (e) { box.select(); if (!document.execCommand('copy')) return toast('Gagal menyalin. Tekan lama di kotak naskah lalu pilih Salin.', 'warn', 7000); }
+    toast('Naskah disalin.', 'ok');
+  };
   UI.actions.scUndo = () => { put(prev); undo(false); toast('Naskah dikembalikan.', 'ok'); };
   const op = UI.actions.openProject; UI.actions.openProject = function () { undo(false); prev = ''; return op.apply(this, arguments); };
   const np = UI.actions.newProject; UI.actions.newProject = function () { undo(false); prev = ''; return np.apply(this, arguments); };
@@ -4202,6 +4209,27 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   au.addEventListener('play', () => { card.classList.add('playing'); if (!raf) raf = requestAnimationFrame(frame); });
   ['pause', 'ended', 'emptied'].forEach((e) => au.addEventListener(e, () => { card.classList.remove('playing'); cancelAnimationFrame(raf); raf = 0; if (e === 'emptied') { last = -1; $('#liveWho').textContent = $('#liveText').textContent = ''; } frame(); }));
   au.addEventListener('seeked', () => { if (au.paused) frame(); });
+})();
+</script>
+<script>
+/* ---- Saran gaya cerita dari isi naskah ---- */
+(() => {
+  const R = { berita: /\b(pemirsa|berita|dilaporkan|melaporkan|pemerintah|kepolisian|warga setempat|terkini)\b/gi, iklan: /\b(promo|diskon|gratis|beli sekarang|buruan|hanya hari ini|harga spesial|pesan sekarang)\b/gi,
+    info: /\b(cara|langkah|tips|fakta|menjelaskan|ternyata|manfaat|tahukah)\b/gi, horor: /\b(hantu|setan|kuburan|arwah|jeritan|mencekam|pocong|kuntilanak|angker)\b/gi, misteri: /\b(misteri|detektif|pelaku|petunjuk|tersangka|bukti|rahasia)\b/gi,
+    dongeng: /(pada zaman dahulu|dahulu kala|pada suatu hari|kerajaan|putri|pangeran|kancil|raksasa)/gi, sejarah: /\b(abad|kemerdekaan|penjajahan|sejarah|pahlawan|tahun 1[0-9]{3})\b/gi, romantis: /\b(cinta|sayang|rindu|kekasih|jatuh hati)\b/gi,
+    motivasi: /\b(semangat|impian|sukses|bangkit|jangan menyerah|percaya diri)\b/gi, olahraga: /\b(gol|pertandingan|wasit|penonton|tendangan|skor)\b/gi };
+  const suggest = (text) => { let best = ''; let n = 1; for (const [k, rx] of Object.entries(R)) { const c = (String(text).match(rx) || []).length; if (c > n) { n = c; best = k; } } return best; };
+  window.__suggestStyle = suggest;
+  const paint = () => {
+    const row = document.querySelector('#presetRow'); const p = App.project; if (!row || !p) return;
+    let h = document.querySelector('#styleHint'); if (!h) { row.insertAdjacentHTML('beforebegin', '<div id="styleHint" style="margin:6px 0"></div>'); h = document.querySelector('#styleHint'); }
+    const k = suggest(p.script); const b = k && row.querySelector(`[data-k="${k}"]`);
+    const html = b && !b.disabled && p.preset !== k ? `<button type="button" class="btn sm" data-act="styleHint" data-k="${k}">✨ Saran dari naskah: ${esc(b.textContent)} · pakai</button>` : '';
+    if (h.innerHTML !== html) h.innerHTML = html;
+  };
+  UI.actions.styleHint = (el) => { const b = document.querySelector(`#presetRow [data-k="${el.dataset.k}"]`); if (b) b.click(); setTimeout(paint, 50); };
+  const rs = UI.renderStudio; UI.renderStudio = function () { const r = rs.apply(this, arguments); setTimeout(paint, 30); return r; };
+  document.addEventListener('click', (e) => { if (e.target.closest('#presetRow, [data-view]')) setTimeout(paint, 80); });
 })();
 </script>
 </body></html>

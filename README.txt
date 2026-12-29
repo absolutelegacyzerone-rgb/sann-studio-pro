@@ -24,6 +24,11 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 2.2
+- Daftar suara hanya berisi karakter (24 nama), tiap nama punya suara dasar dan ciri sendiri. Iklan, berita, informasi, dan dongeng dipilih lewat Gaya cerita.
+- Artikulasi: ujung kata tidak lagi terpotong terlalu dekat, singkatan (TV, DNA) tidak lagi diubah, arahan gaya dipersingkat dan diberi "natural, clear diction".
+- Tombol Salin naskah, dan saran gaya cerita dari isi naskah.
+
 VERSI 2.1
 - 40 karakter suara bernama (20 pria, 20 wanita) dengan umur dan kecocokan, bisa disaring per kategori.
 - Arahan sutradara: 160 pilihan dalam 8 kelompok (Audio Studio, opsional).
