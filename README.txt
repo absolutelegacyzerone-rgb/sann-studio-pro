@@ -24,6 +24,11 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 2.3
+- Setelan > Data > Penyimpanan: pilihan menghapus rekaman atau semua data saat aplikasi ditutup, dan tombol Kosongkan semua sekarang.
+- Gaya cerita baru: Stand up comedy.
+- Diperbaiki: pembaruan aplikasi tidak lagi menghapus cache aplikasi lain di alamat github.io yang sama.
+
 VERSI 2.2
 - Daftar suara hanya berisi karakter (24 nama), tiap nama punya suara dasar dan ciri sendiri. Iklan, berita, informasi, dan dongeng dipilih lewat Gaya cerita.
 - Artikulasi: ujung kata tidak lagi terpotong terlalu dekat, singkatan (TV, DNA) tidak lagi diubah, arahan gaya dipersingkat dan diberi "natural, clear diction".

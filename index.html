@@ -612,7 +612,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
         <div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="backupExport">Unduh cadangan proyek ini</button><label class="small"><input type="checkbox" id="bkAudio" checked> sertakan audio (agar tidak perlu generate ulang)</label><button class="btn sm" data-act="backupImport">Pulihkan dari cadangan…</button></div>
         <input type="file" id="bkFile" accept=".zip,application/zip" class="hide"></div>
       <div class="card"><h3>Pasang sebagai aplikasi</h3><div id="installBox" class="small"></div></div>
-      <div class="card"><h3>Penyimpanan</h3><div id="stStorage" class="small"></div>
+      <div class="card" id="storeCard"><h3>Penyimpanan</h3><div id="stStorage" class="small"></div>
+        <label class="f" for="stClose" style="margin-top:10px">Saat aplikasi ditutup lalu dibuka lagi</label>
+        <select id="stClose" data-cs="1"><option value="">Simpan semuanya (disarankan)</option><option value="audio">Hapus rekaman suara, naskah tetap</option><option value="all">Mulai dari nol: hapus proyek, naskah, dan rekaman</option></select>
+        <div class="row" style="margin-top:10px"><button class="btn sm dng" type="button" data-act="wipeNow">Kosongkan semua sekarang</button></div>
+        <div class="small muted" style="margin-top:6px">API key dan setelan tidak ikut terhapus. HP bisa menutup aplikasi sendiri saat memorinya penuh, jadi unduh dulu hasil yang penting.</div>
         <div class="row" style="margin-top:10px"><button class="btn sm dng" data-act="clearAudio">Hapus cache audio proyek aktif</button><button class="btn sm dng" data-act="deleteProject">Hapus proyek aktif</button></div></div>
       <div class="card"><h3>Diagnostik</h3>
         <div id="stUsage" class="small"></div>
@@ -883,6 +887,8 @@ const Storage = {
   async audioDel(pid, sid) { return this.del('audio', pid + '|' + sid); },
   async clearSceneAudio(pid) { const all = await this.all('audio'); for (const a of all) if (a.pid === pid && !String(a.key).startsWith(pid + '|u_')) await this.del('audio', a.key); },
   async clearAudio(pid) { const all = await this.all('audio'); for (const a of all) if (a.pid === pid) await this.del('audio', a.key); },
+  async wipeAll() { for (const st of ['projects', 'audio']) await this._tx(st, 'readwrite', (os, m) => { (os || m).clear(); }); await this.del('kv', 'activeProject'); await this.del('kv', 'activity'); },
+  async wipeAudio() { await this._tx('audio', 'readwrite', (os, m) => { (os || m).clear(); }); for (const p of await this.all('projects')) { p.scenes.forEach((s) => { s.audio = { status: 'idle' }; }); if (p.checkpoint) p.checkpoint.active = false; await this.put('projects', p, 'id'); } },
   async estimate() {
     const out = { persistent: this.persistent, projects: 0, audioBytes: 0, audioCount: 0, quota: null, usage: null };
     out.projects = (await this.all('projects')).length;
@@ -2214,7 +2220,7 @@ const UI = {
     this.renderKeyCard(); const S = Settings.v; $('#stQuota').value = String(S.dailyReq || 0); $('#stDuet').value = String(S.duet || 0); try { UI.renderDuetStatus(); } catch (e) { /* noop */ } try { UI.renderQuota(); } catch (e) { /* noop */ } $('#stAModel').value = S.analysisModel; $('#stTModel').value = S.ttsModel; $('#stStyle').value = S.styleMethod; $('#stSchema').value = S.voiceSchema;
     $('#stNorm').value = String(S.normalize); $('#stTrim').value = String(S.trim); $('#stFade').value = S.fadeMs; $('#stReqGap').value = S.reqGapMs; $('#stMp3').value = String(S.mp3Kbps);
     const e = await Storage.estimate(); const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
-    $('#stStorage').innerHTML = `<div class="kv"><span>Mode</span><span>${e.persistent ? 'IndexedDB permanen' : 'memori sementara'}</span><span>Proyek</span><span>${e.projects}</span><span>Cache audio</span><span>${e.audioCount} scene · ${mb(e.audioBytes)}</span><span>Kuota browser</span><span>${e.usage != null ? mb(e.usage) + ' / ' + mb(e.quota) : 'tidak diketahui'}</span></div>`;
+    $('#stStorage').innerHTML = `<div class="kv"><span>Mode</span><span>${e.persistent ? 'IndexedDB permanen' : 'memori sementara'}</span><span>Proyek</span><span>${e.projects}</span><span>Rekaman suara</span><span>${e.audioCount} potongan · ${mb(e.audioBytes)}</span><span>Kuota browser</span><span>${e.usage != null ? mb(e.usage) + ' / ' + mb(e.quota) : 'tidak diketahui'}</span></div>`;
     const u = Sys.usage; $('#stUsage').innerHTML = `<div class="kv"><span>Request API</span><span>${u.requests} (error ${u.errors})</span><span>Karakter TTS</span><span>${u.ttsChars}</span><span>Audio dihasilkan</span><span>${(u.audioSec || 0).toFixed(1)} dtk</span><span>Token teks (analisis)</span><span>${u.tokensIn} masuk / ${u.tokensOut} keluar</span><span>Model TTS dikenali</span><span>skema suara: ${esc(JSON.stringify(S.schemaOk))}</span><span>Mode arahan gaya</span><span>${Direction.useMeta() ? 'speech_metadata.style' : 'awalan teks'}</span></div>`;
     this.renderLog(); if (typeof PWA !== "undefined") PWA.render();
   },
@@ -2494,8 +2500,18 @@ function bindEvents() {
   window.addEventListener('error', (e) => Sys.log('err', 'Error: ' + e.message));
 }
 
+/* "Ditutup" dideteksi saat aplikasi dibuka lagi: peramban tidak menjamin kode berjalan saat ditutup. */
+async function freshStart() {
+  let alive = false; try { alive = !!sessionStorage.getItem('sann.alive'); sessionStorage.setItem('sann.alive', '1'); } catch (e) { return; }
+  let other = false; const ch = window.BroadcastChannel ? new BroadcastChannel('sann-alive') : null;
+  if (ch) ch.onmessage = (e) => { if (e.data === 'ada?') ch.postMessage('ada'); else other = true; };
+  if (alive || !Settings.v.onClose) return;
+  if (ch) { ch.postMessage('ada?'); await new Promise((r) => setTimeout(r, 400)); }
+  if (other) return;
+  if (Settings.v.onClose === 'all') await Storage.wipeAll(); else await Storage.wipeAudio();
+}
 async function boot() {
-  await Storage.open(); await Settings.load(); await Activity.load(); await VoiceId.load(); Object.assign(Sys.usage, await Storage.kvGet('usage', {})); Sys.loadKey();
+  await Storage.open(); await Settings.load(); await freshStart(); await Activity.load(); await VoiceId.load(); Object.assign(Sys.usage, await Storage.kvGet('usage', {})); Sys.loadKey();
   const id = await Storage.kvGet('activeProject', null); let p = id ? await Storage.loadProject(id) : null;
   if (!p) { const all = await Storage.listProjects(); p = all[0] || newProject('Proyek pertama'); if (!all.length) await Storage.saveProject(p); }
   await setProject(p); bindEvents(); UI.renderAll();
@@ -2959,7 +2975,7 @@ UI.renderDash2 = function () {
 const _rdash = UI.renderDashboard; UI.renderDashboard = async function () { await _rdash.apply(this, arguments); this.renderDash2(); this.renderKeyCard(); };
 UI.renderFoot = function () {
   const el = $('#foot'); if (!el) return; const yr = new Date().getFullYear();
-  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.2</div>`;
+  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.3</div>`;
 };
 Object.assign(UI.actions, {
   nextStep() { const S = UI.pipeState(); S.steps[S.cur].run(); },
@@ -3680,7 +3696,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.2 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.3 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3782,7 +3798,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   };
   const ALL = () => Object.keys(A).flatMap((b) => [1, 2].map((i) => F(b + '~' + i)));
   // gaya cerita yang searah dengan tiap karakter (yang lain dinonaktifkan agar suara tidak bertabrakan)
-  const FIT = { anak_l: 'anak dongeng komedi aksi', anak_p: 'anak dongeng komedi aksi', remaja_l: 'komedi aksi drama romantis pod vlog olahraga', remaja_p: 'komedi aksi drama romantis pod vlog', genz_l: 'vlog pod komedi iklan', genz_p: 'vlog pod komedi iklan', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', };
+  const FIT = { anak_l: 'anak dongeng komedi standup aksi', anak_p: 'anak dongeng komedi standup aksi', remaja_l: 'komedi standup aksi drama romantis pod vlog olahraga', remaja_p: 'komedi standup aksi drama romantis pod vlog', genz_l: 'vlog pod komedi standup iklan', genz_p: 'vlog pod komedi standup iklan', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', };
   const fits = (k, preset) => { const b = String(k || '').split('~')[0]; return !FIT[b] || FIT[b].split(' ').includes(preset); };
   const speakers = (p) => Screenplay.parse(p.script).speakers.filter((x) => x.name !== 'NARATOR');
   const many = (p) => Settings.v.readMode !== 'single' && speakers(p).length > 3;
@@ -3893,6 +3909,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     olahraga: ['Komentator bola', 'sangat bersemangat, cepat, dan meledak-ledak', 'explosive sports commentator, fast pace', 250],
     meditasi: ['Meditasi', 'sangat tenang, pelan, dan menenangkan', 'very calm soothing meditation guide, slow pace', 1200],
     pod: ['Podcast santai', 'santai, akrab, dan natural seperti ngobrol di podcast', 'relaxed casual podcast host', 450],
+    standup: ['Stand up comedy', 'ngobrol santai di panggung, lucu, dengan jeda sebelum punchline', 'stand-up comedian, loose conversational banter, pause before the punchline', 350],
     vlog: ['Vlog Gen Z', 'santai ala anak Jaksel, ceria dan kekinian', 'trendy casual Gen Z vlogger, fast pace', 300],
   };
   function paint() {
@@ -4055,7 +4072,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.2';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.3';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4217,6 +4234,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const R = { berita: /\b(pemirsa|berita|dilaporkan|melaporkan|pemerintah|kepolisian|warga setempat|terkini)\b/gi, iklan: /\b(promo|diskon|gratis|beli sekarang|buruan|hanya hari ini|harga spesial|pesan sekarang)\b/gi,
     info: /\b(cara|langkah|tips|fakta|menjelaskan|ternyata|manfaat|tahukah)\b/gi, horor: /\b(hantu|setan|kuburan|arwah|jeritan|mencekam|pocong|kuntilanak|angker)\b/gi, misteri: /\b(misteri|detektif|pelaku|petunjuk|tersangka|bukti|rahasia)\b/gi,
     dongeng: /(pada zaman dahulu|dahulu kala|pada suatu hari|kerajaan|putri|pangeran|kancil|raksasa)/gi, sejarah: /\b(abad|kemerdekaan|penjajahan|sejarah|pahlawan|tahun 1[0-9]{3})\b/gi, romantis: /\b(cinta|sayang|rindu|kekasih|jatuh hati)\b/gi,
+    standup: /\b(open mic|stand ?up|pernah (nggak|gak|ga)|gue tuh|lucunya|ketawa)\b/gi,
     motivasi: /\b(semangat|impian|sukses|bangkit|jangan menyerah|percaya diri)\b/gi, olahraga: /\b(gol|pertandingan|wasit|penonton|tendangan|skor)\b/gi };
   const suggest = (text) => { let best = ''; let n = 1; for (const [k, rx] of Object.entries(R)) { const c = (String(text).match(rx) || []).length; if (c > n) { n = c; best = k; } } return best; };
   window.__suggestStyle = suggest;
@@ -4230,6 +4248,24 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   UI.actions.styleHint = (el) => { const b = document.querySelector(`#presetRow [data-k="${el.dataset.k}"]`); if (b) b.click(); setTimeout(paint, 50); };
   const rs = UI.renderStudio; UI.renderStudio = function () { const r = rs.apply(this, arguments); setTimeout(paint, 30); return r; };
   document.addEventListener('click', (e) => { if (e.target.closest('#presetRow, [data-view]')) setTimeout(paint, 80); });
+})();
+</script>
+<script>
+/* ---- Pengaturan penyimpanan ---- */
+(() => {
+  const sel = document.querySelector('#stClose');
+  const rs = UI.renderSettings; UI.renderSettings = function () { sel.value = Settings.v.onClose || ''; return rs.apply(this, arguments); };
+  sel.addEventListener('change', async () => {
+    const v = sel.value;
+    if (v === 'all' && !(await UI.ask('Setiap kali aplikasi ditutup, semua proyek, naskah, dan rekaman akan hilang permanen. Aktifkan?'))) { sel.value = Settings.v.onClose || ''; return; }
+    Settings.v.onClose = v; await Settings.save(); toast(v ? 'Aktif mulai penutupan berikutnya.' : 'Data akan selalu disimpan.', 'ok');
+  });
+  UI.actions.wipeNow = async () => {
+    if (Gen.active) return toast('Tunggu generasi selesai.', 'warn');
+    if (!(await UI.ask('Hapus SEMUA proyek, naskah, dan rekaman suara? Tidak bisa dikembalikan. API key dan setelan tetap.'))) return;
+    clearTimeout(Storage._t); clearTimeout(UI._mt); await Storage.wipeAll(); try { sessionStorage.removeItem('sann.alive'); } catch (e) { /* noop */ }
+    Storage.scheduleSave = () => {}; location.reload();
+  };
 })();
 </script>
 </body></html>
