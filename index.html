@@ -365,6 +365,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
 .tile{clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);border-radius:6px}
 .tile:hover{border-color:var(--cy)}
 .sctools{gap:8px;margin:2px 0 8px}
+.fold>summary{cursor:pointer;list-style:none;position:relative;padding-right:28px;min-height:44px}.fold>summary::-webkit-details-marker{display:none}.fold>summary h3{margin-bottom:4px}
+.fold>summary::after{content:"▾";position:absolute;right:4px;top:0;color:var(--cy);font-size:1.2rem}.fold[open]>summary::after{content:"▴"}
+#liveBox{margin:10px 0}#liveBars{width:100%;height:74px;display:block}#liveWho{font-family:var(--head);color:var(--cy);font-size:.85rem;min-height:1.3em}#liveText{min-height:2.8em;font-size:.95rem}
+#masterCard.playing{border-color:var(--cy);animation:glow 1.6s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 44px rgba(138,92,255,.6),0 0 20px rgba(0,240,255,.45)}}
 #v-voices>.vtabs{order:-1}
 @media (max-width:860px){.mobnav{left:8px;right:8px;bottom:8px;border-radius:18px;border:1px solid rgba(0,240,255,.3);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 24px rgba(138,92,255,.25);overflow:hidden}}
 </style>
@@ -479,15 +483,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
         </div>
         <div id="scIntegrity" class="small" style="margin-top:10px"></div>
       </div>
-      <div class="card" id="readCard"><h3>Aturan pembacaan</h3>
-        <div class="grid g2">
-          <div><label class="f" for="rdMode">Siapa yang membaca</label><select id="rdMode"><option value="cast">Multi-suara: narator + suara berbeda untuk tiap tokoh (disarankan)</option><option value="single">Satu narator membaca semua (dialog tanpa nama tokoh)</option><option value="raw">Baca apa adanya, tanpa pemisahan (tidak disarankan)</option></select></div>
-          <div><label class="f" for="rdCta">Pertanyaan komentar di akhir episode</label><select id="rdCta"><option value="1">Dibacakan narator</option><option value="0">Dilewati</option></select></div>
-          <div><label class="f" for="rdTitles">Judul episode</label><select id="rdTitles"><option value="0">Dilewati</option><option value="1">Dibacakan narator (“Episode 1. …”)</option></select></div>
-          <div><label class="f" for="rdOn">Teks di layar (surat, pesan, kartu judul)</label><select id="rdOn"><option value="0">Dilewati (sudah terlihat di animasi)</option><option value="1">Dibacakan narator</option></select></div>
+      <div class="card" id="readCard"><details class="fold"><summary><h3>Aturan pembacaan</h3><div class="small muted" id="rdSum"></div></summary>
+        <div class="grid g2 keep2" style="margin-top:10px">
+          <div><label class="f" for="rdMode">Siapa yang membaca</label><select id="rdMode" data-cs="1"><option value="cast">Tiap tokoh beda suara</option><option value="single">Satu narator</option><option value="raw">Baca apa adanya</option></select></div>
+          <div><label class="f" for="rdCta">Pertanyaan komentar</label><select id="rdCta" data-cs="1"><option value="1">Dibaca</option><option value="0">Dilewati</option></select></div>
+          <div><label class="f" for="rdTitles">Judul episode</label><select id="rdTitles" data-cs="1"><option value="0">Dilewati</option><option value="1">Dibaca</option></select></div>
+          <div><label class="f" for="rdOn">Teks di layar</label><select id="rdOn" data-cs="1"><option value="0">Dilewati</option><option value="1">Dibaca</option></select></div>
         </div>
-        <div class="small muted" style="margin-top:8px">Selalu dilewati: arahan <b>VISUAL</b>, <b>SFX</b>, nomor/judul adegan, catatan produksi, penanda transisi (CUT TO BLACK, BERSAMBUNG), dan info format.</div>
-      </div>
+        <div class="small muted" style="margin-top:8px">Selalu dilewati: VISUAL, SFX, nomor adegan, catatan produksi, dan penanda transisi.</div>
+      </details></div>
       <div id="readMap"></div>
       <div id="overview"></div>
     </section>
@@ -537,7 +541,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
     <!-- VOICE LIBRARY -->
     <section class="view" id="v-voices" style="flex-direction:column">
       <div class="card">
-        <div class="row sp"><div class="grow"><h3>Narator aktif</h3><div id="vActive" class="small muted"></div></div></div>
+        <details class="fold"><summary><h3>Narator aktif</h3><div id="vActive" class="small muted"></div></summary>
+        <div class="small muted" style="margin-top:8px">Narator membacakan bagian cerita yang bukan ucapan tokoh. Di sini Anda bisa menambah ciri suaranya, mengatur jeda antar-scene, dan menyimpan pengaturan itu sebagai preset. Semua opsional.</div>
         <div class="grid g2" style="margin-top:10px">
           <div><label class="f" for="vBase">Karakter dasar narator (dikirim sebagai instruksi gaya di setiap scene)</label>
             <input type="text" id="vBase" placeholder="mis. hangat, bercerita seperti pendongeng"></div>
@@ -550,6 +555,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
           <button class="btn sm" data-act="savePreset">Simpan preset</button>
           <span id="presetList" class="row"></span>
         </div>
+        </details>
       </div>
       <div class="card" id="sfxCard"><h3>Efek suara & musik latar</h3>
         <div class="small muted">Baris <b>SFX:</b> di naskah dicocokkan dengan kata kunci efek (mis. “klik”, “pssh”) lalu diputar tepat sebelum kalimat berikutnya. Berkas diproses di perangkat Anda, tidak dikirim ke mana pun.</div>
@@ -564,7 +570,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--cy);box-shadow:0 0 0 
         <div class="row" style="margin-top:8px"><button class="btn sm" data-act="castAuto">Atur ulang otomatis</button><span class="muted small">Tiap tokoh memakai satu suara tetap di seluruh episode. Ubah suara/jenis kelamin bila kurang cocok, lalu tekan ▶ untuk mencoba dengan dialog aslinya.</span></div>
       </div>
       <div class="card" style="order:-1"><h3>Pilih karakter suara <span class="muted small" id="vCount"></span></h3>
-        <div class="row" id="vFilters" style="margin-bottom:8px"><button class="btn sm pri" data-act="vFilter" data-f2="all">Semua</button><button class="btn sm" data-act="vFilter" data-f2="P">Pria</button><button class="btn sm" data-act="vFilter" data-f2="W">Wanita</button><input type="search" id="vSearch" placeholder="Cari karakter (mis. kakek, berita)" style="flex:1;min-width:150px" oninput="SANN.UI.renderVoices()"></div>
+        <div class="row" id="vFilters" style="margin-bottom:8px"><button class="btn sm pri" data-act="vFilter" data-f2="all">Semua</button><button class="btn sm" data-act="vFilter" data-f2="P">Pria</button><button class="btn sm" data-act="vFilter" data-f2="W">Wanita</button><select id="vCat" data-cs="1" aria-label="Kategori suara" style="margin-bottom:8px"><option value="">Semua kategori</option></select>
+        <input type="search" id="vSearch" placeholder="Cari karakter (mis. kakek, berita)" style="flex:1;min-width:150px" oninput="SANN.UI.renderVoices()"></div>
         <div class="voices" id="voiceGrid"></div>
         <audio id="voicePlayer" controls class="hide"></audio></div>
     </section>
@@ -1459,7 +1466,7 @@ const Direction = {
   uttStyle(u, p) {
     const SH = { Neutral: '', Happy: 'cheerful', Sad: 'sad', Angry: 'angry', Fearful: 'fearful', Curious: 'curious', Suspenseful: 'tense', Mysterious: 'mysterious', Emotional: 'emotional', Excited: 'excited', Whispering: 'whispering', Serious: 'serious' };
     const role = Settings.v.readMode === 'single' ? 'NARATOR' : u.speaker;
-    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 200)];
+    const bits = [role === 'NARATOR' && u.kind === 'cta' ? '' : String(Cast.styleFor(p, role) || '').slice(0, 600)];
     if (u.dir && u.delivery && !u.ovEmo) bits.push(String(u.delivery).split(/\s+/).slice(0, 8).join(' '));
     else bits.push(SH[EmotionIntel.valid(u.emotion)] || '');
     if (u.pace === 'slow') bits.push('slowly'); else if (u.pace === 'fast') bits.push('a bit faster');
@@ -2083,7 +2090,8 @@ const UI = {
     const P = Screenplay.parse(t); const f = $('#scFormat'); f.className = 'chip ' + (P.format === 'screenplay' ? 'ok' : '');
     f.textContent = P.format === 'screenplay' ? `skenario · ${P.episodes.length} episode · ${P.speakers.length} peran` : (t.trim() ? 'prosa biasa' : '');
   },
-  renderReadCard() { const S = Settings.v; $('#rdMode').value = S.readMode; $('#rdTitles').value = String(S.readTitles); $('#rdOn').value = String(S.readOnscreen); $('#rdCta').value = String(S.readCTA); },
+  renderReadCard() { const S = Settings.v; $('#rdMode').value = S.readMode; $('#rdTitles').value = String(S.readTitles); $('#rdOn').value = String(S.readOnscreen); $('#rdCta').value = String(S.readCTA); UI.readSum(); },
+  readSum() { $('#rdSum').textContent = ['rdMode', 'rdCta', 'rdTitles', 'rdOn'].map((i) => { const e = $('#' + i); return (i === 'rdMode' ? '' : e.previousElementSibling.textContent + ': ') + (e.selectedOptions[0] || {}).text; }).join(' · '); },
   renderReadMap() {
     const p = App.project; const el = $('#readMap'); if (!el) return; if (!p.script.trim()) { el.innerHTML = ''; return; }
     const P = Screenplay.parse(p.script);
@@ -2948,7 +2956,7 @@ UI.renderDash2 = function () {
 const _rdash = UI.renderDashboard; UI.renderDashboard = async function () { await _rdash.apply(this, arguments); this.renderDash2(); this.renderKeyCard(); };
 UI.renderFoot = function () {
   const el = $('#foot'); if (!el) return; const yr = new Date().getFullYear();
-  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.0</div>`;
+  el.innerHTML = `<div class="brandline"><svg class="logo"><use href="#logo"/></svg><div><b>SANNMAUL</b> Director Studio Pro<div class="small">By Iksan Maulana · Narasi AI multi-suara untuk animasi</div></div></div><div>© ${yr} · <span class="own">Iksan Maulana</span> · v2.1</div>`;
 };
 Object.assign(UI.actions, {
   nextStep() { const S = UI.pipeState(); S.steps[S.cur].run(); },
@@ -3669,7 +3677,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 </script>
 <script>
 /* ---- Penanda versi ---- */
-(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.0 · By Iksan Maulana</div>'); })();
+(() => { const o = document.querySelector('#selfTestOut'); if (o) o.parentElement.insertAdjacentHTML('beforeend', '<div class="small muted" style="margin-top:12px">SANNMAUL Director Studio Pro · Versi 2.1 · By Iksan Maulana</div>'); })();
 </script>
 <script>
 /* ---- Dubbing: terjemahan naskah dengan Gemini ---- */
@@ -3751,13 +3759,28 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
     berita_l: ['Pembaca berita (pria)', 'P', 'Rasalgethi', 'formal neutral television news anchor, crisp and even', 'Selamat malam. Berikut berita utama hari ini.'],
     berita_p: ['Pembaca berita (wanita)', 'W', 'Kore', 'formal neutral television news anchor, crisp and even', 'Pemirsa, kita awali dengan informasi terkini.'],
     info: ['Pembawa informasi', 'P', 'Sadaltager', 'clear friendly explainer, patient and informative', 'Sekarang kita bahas bagaimana cara kerjanya.'],
+    info_p: ['Pembawa informasi (wanita)', 'W', 'Erinome', 'clear friendly explainer, patient and informative', 'Mari kita lihat langkah-langkahnya satu per satu.'],
   };
+  // dua nama per karakter: 20 pria + 20 wanita. [nama, umur]; baris ketiga = cocok untuk
+  const WHO = {
+    anak_l: [['Dika', 7], ['Rafi', 10], 'anak laki-laki, dongeng anak'], anak_p: [['Lala', 6], ['Kirana', 9], 'anak perempuan, dongeng anak'],
+    remaja_l: [['Rangga', 15], ['Alif', 17], 'remaja, cerita sekolah & aksi'], remaja_p: [['Salsa', 14], ['Nadia', 17], 'remaja, cerita sekolah & drama'],
+    genz_l: [['Kevin', 20], ['Rey', 23], 'anak muda Jaksel, vlog & podcast'], genz_p: [['Cindy', 19], ['Keisha', 22], 'anak muda Jaksel, vlog & iklan'],
+    muda_l: [['Arya', 26], ['Reza', 31], 'pria muda, dialog & motivasi'], muda_p: [['Tiara', 24], ['Amara', 30], 'wanita muda, dialog & romantis'],
+    bapak: [['Pak Hasan', 45], ['Pak Joko', 52], 'bapak-bapak, ayah, atasan'], ibu: [['Bu Rahayu', 40], ['Bu Lestari', 49], 'ibu-ibu, ibu rumah tangga, guru'],
+    kakek: [['Mbah Karto', 72], ['Opa Wiryo', 66], 'kakek, petuah & kisah lama'], nenek: [['Mbah Sumi', 74], ['Oma Ningsih', 65], 'nenek, dongeng sebelum tidur'],
+    pendongeng: [['Damar', 38], ['Ki Sastro', 58], 'narator dongeng, horor, sejarah'], pendongeng_p: [['Ratih', 34], ['Nyai Sekar', 55], 'narator dongeng & drama'],
+    iklan: [['Bobby', 27], ['Ferdi', 33], 'iklan, promo, MC acara'], iklan_p: [['Vina', 24], ['Sheila', 29], 'iklan, promo, MC acara'],
+    berita_l: [['Adrian', 34], ['Bramantyo', 48], 'pembaca berita & laporan resmi'], berita_p: [['Najwa', 32], ['Diana', 45], 'pembaca berita & laporan resmi'],
+    info: [['Ilham', 29], ['Dr. Surya', 44], 'penjelasan, edukasi, tutorial'], info_p: [['Maya', 28], ['Dr. Anita', 42], 'penjelasan, edukasi, tutorial'],
+  };
+  const who = (b, i) => { const w = WHO[b]; const [nm, age] = w[i <= 2 ? i - 1 : 0]; return { name: i <= 2 ? nm : `${nm} (variasi ${i})`, age, fit: w[2] }; };
   // tiap karakter punya 3 pilihan suara Gemini; cara bicaranya sama. Kunci: 'nenek', 'nenek~2', 'nenek~3'
-  const ALT = { anak_l: ['Sadachbia', 'Zubenelgenubi'], anak_p: ['Zephyr', 'Autonoe'], remaja_l: ['Puck', 'Umbriel'], remaja_p: ['Leda', 'Aoede'], genz_l: ['Umbriel', 'Achird'], genz_p: ['Callirrhoe', 'Laomedeia'], muda_l: ['Iapetus', 'Orus'], muda_p: ['Callirrhoe', 'Erinome'], bapak: ['Orus', 'Alnilam'], ibu: ['Vindemiatrix', 'Despina'], kakek: ['Enceladus', 'Schedar'], nenek: ['Vindemiatrix', 'Achernar'], pendongeng: ['Charon', 'Enceladus'], pendongeng_p: ['Sulafat', 'Achernar'], iklan: ['Puck', 'Sadachbia'], iklan_p: ['Zephyr', 'Autonoe'], berita_l: ['Schedar', 'Iapetus'], berita_p: ['Erinome', 'Pulcherrima'], info: ['Iapetus', 'Charon'] };
-  const F = (k) => { const [b, n] = String(k || '').split('~'); const a = A[b]; if (!a) return a; const main = [a[2], ...ALT[b]]; const list = [...main, ...(a[1] === 'W' ? Cast.FEMALE : Cast.MALE).filter((v) => !main.includes(v))]; const i = Math.min(list.length, Math.max(1, +n || 1)); return { k: i > 1 ? b + '~' + i : b, base: b, n: i, label: a[0] + ' · Suara ' + i, g: a[1], voice: list[i - 1], style: a[3], sample: a[4] }; };
-  const ALL = () => Object.keys(A).flatMap((b) => [1, 2, 3].map((i) => F(b + '~' + i)));
+  const ALT = { anak_l: ['Sadachbia', 'Zubenelgenubi'], anak_p: ['Zephyr', 'Autonoe'], remaja_l: ['Puck', 'Umbriel'], remaja_p: ['Leda', 'Aoede'], genz_l: ['Umbriel', 'Achird'], genz_p: ['Callirrhoe', 'Laomedeia'], muda_l: ['Iapetus', 'Orus'], muda_p: ['Callirrhoe', 'Erinome'], bapak: ['Orus', 'Alnilam'], ibu: ['Vindemiatrix', 'Despina'], kakek: ['Enceladus', 'Schedar'], nenek: ['Vindemiatrix', 'Achernar'], pendongeng: ['Charon', 'Enceladus'], pendongeng_p: ['Sulafat', 'Achernar'], iklan: ['Puck', 'Sadachbia'], iklan_p: ['Zephyr', 'Autonoe'], berita_l: ['Schedar', 'Iapetus'], berita_p: ['Erinome', 'Pulcherrima'], info: ['Iapetus', 'Charon'], info_p: ['Kore', 'Sulafat'] };
+  const F = (k) => { const [b, n] = String(k || '').split('~'); const a = A[b]; if (!a) return a; const main = [a[2], ...ALT[b]]; const list = [...main, ...(a[1] === 'W' ? Cast.FEMALE : Cast.MALE).filter((v) => !main.includes(v))]; const i = Math.min(list.length, Math.max(1, +n || 1)); const w = who(b, i); return { k: i > 1 ? b + '~' + i : b, base: b, n: i, name: w.name, age: w.age, fit: w.fit, type: a[0], label: `${w.name} · ±${w.age} th`, g: a[1], voice: list[i - 1], style: a[3], sample: a[4] }; };
+  const ALL = () => Object.keys(A).flatMap((b) => [1, 2].map((i) => F(b + '~' + i)));
   // gaya cerita yang searah dengan tiap karakter (yang lain dinonaktifkan agar suara tidak bertabrakan)
-  const FIT = { anak_l: 'anak dongeng komedi aksi', anak_p: 'anak dongeng komedi aksi', remaja_l: 'komedi aksi drama romantis pod vlog olahraga', remaja_p: 'komedi aksi drama romantis pod vlog', genz_l: 'vlog pod komedi iklan', genz_p: 'vlog pod komedi iklan', muda_l: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor olahraga mc', muda_p: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor mc', bapak: 'dongeng dok sejarah motivasi drama info berita trailer pod misteri horor', ibu: 'dongeng anak drama info pod romantis meditasi', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', pendongeng: 'dongeng anak horor misteri drama aksi sejarah puisi trailer dok romantis', pendongeng_p: 'dongeng anak horor misteri drama romantis sejarah puisi meditasi', iklan: 'iklan mc vlog olahraga trailer', iklan_p: 'iklan mc vlog', berita_l: 'berita info dok sejarah', berita_p: 'berita info dok sejarah', info: 'info dok berita motivasi sejarah pod' };
+  const FIT = { anak_l: 'anak dongeng komedi aksi', anak_p: 'anak dongeng komedi aksi', remaja_l: 'komedi aksi drama romantis pod vlog olahraga', remaja_p: 'komedi aksi drama romantis pod vlog', genz_l: 'vlog pod komedi iklan', genz_p: 'vlog pod komedi iklan', muda_l: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor olahraga mc', muda_p: 'dongeng drama romantis komedi motivasi pod info iklan dok aksi misteri horor mc', bapak: 'dongeng dok sejarah motivasi drama info berita trailer pod misteri horor', ibu: 'dongeng anak drama info pod romantis meditasi', kakek: 'dongeng anak drama sejarah puisi horor meditasi', nenek: 'dongeng anak drama sejarah puisi horor meditasi', pendongeng: 'dongeng anak horor misteri drama aksi sejarah puisi trailer dok romantis', pendongeng_p: 'dongeng anak horor misteri drama romantis sejarah puisi meditasi', iklan: 'iklan mc vlog olahraga trailer', iklan_p: 'iklan mc vlog', berita_l: 'berita info dok sejarah', berita_p: 'berita info dok sejarah', info: 'info dok berita motivasi sejarah pod', info_p: 'info dok berita motivasi sejarah pod' };
   const fits = (k, preset) => { const b = String(k || '').split('~')[0]; return !FIT[b] || FIT[b].split(' ').includes(preset); };
   const speakers = (p) => Screenplay.parse(p.script).speakers.filter((x) => x.name !== 'NARATOR');
   const many = (p) => Settings.v.readMode !== 'single' && speakers(p).length > 3;
@@ -3803,7 +3826,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   const sel = VoiceId.select; VoiceId.select = function (p, name) { const ok = sel.call(this, p, name); if (ok) p.narArch = ''; return ok; };
   const ca = UI.actions.castAuto; UI.actions.castAuto = function () { if (!Gen.active) Object.values(App.project.cast || {}).forEach((c) => { delete c.arch; delete c.archAuto; delete c.libApplied; }); ca.apply(this, arguments); };
 
-  const opts = (cur, none) => { const ck = cur ? (F(cur) || {}).k : ''; return `<option value="">${none}</option>` + Object.keys(A).map((b) => `<optgroup label="${A[b][0]}">` + [...new Set([1, 2, 3, F(cur) && F(cur).base === b ? F(cur).n : 1])].map((i) => F(b + '~' + i)).map((x) => `<option value="${x.k}" ${x.k === ck ? 'selected' : ''}>${x.label}</option>`).join('') + '</optgroup>').join(''); };
+  const opts = (cur, none) => { const ck = cur ? (F(cur) || {}).k : ''; return `<option value="">${none}</option>` + Object.keys(A).map((b) => `<optgroup label="${A[b][0]}">` + [...new Set([1, 2, F(cur) && F(cur).base === b ? F(cur).n : 1])].map((i) => F(b + '~' + i)).map((x) => `<option value="${x.k}" ${x.k === ck ? 'selected' : ''}>${x.label}</option>`).join('') + '</optgroup>').join(''); };
   const setNarrator = (p, k) => { p.narArch = k; const a = F(k); if (a) { p.voice.name = a.voice; p.voice.presetId = null; } Cast.ensure(p); };
   const changed = () => { Storage.scheduleSave(); UI.renderCast(); UI.refreshStatuses(); Quota._pc.t = 0; UI.queueMaster(); };
   // pilihan suara di daftar pemeran = karakter (menggantikan daftar nama suara lama)
@@ -3827,10 +3850,12 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   // daftar "Pilih karakter suara" berisi karakter (menggantikan 30 nama suara lama)
   const drawVoices = () => {
     const p = App.project; const flt = UI.vFilter || 'all'; const q = (($('#vSearch') || {}).value || '').trim().toLowerCase();
-    const cur = (F(p.narArch) || {}).k; const list = ALL().filter((a) => (flt === 'all' || a.g === flt) && (!q || (a.label + ' ' + a.sample).toLowerCase().includes(q))).sort((a, b) => (a.k === cur ? -1 : b.k === cur ? 1 : 0));
-    $('#vCount').textContent = `${list.length} dari ${ALL().length} suara (${Object.keys(A).length} karakter)`;
-    $('#voiceGrid').innerHTML = list.map((a) => { const on = a.k === cur; return `<div class="vrow ${on ? 'act' : ''}"><div class="vmeta"><b>${esc(a.label)}</b> <span class="chip">${a.g === 'W' ? 'Wanita' : 'Pria'}</span><div class="muted small">“${esc(a.sample)}”</div></div><div class="vbtn"><button class="btn sm" data-act="previewVoice" data-v="${a.k}" title="Dengar contoh" aria-label="Dengar contoh ${esc(a.label)}"></button><button class="btn sm ${on ? '' : 'pri'}" data-act="pickVoice" data-v="${a.k}">${on ? 'Aktif ✓' : 'Pilih'}</button></div></div>`; }).join('') || '<div class="muted">Tidak ada suara yang cocok.</div>';
-    const a = F(p.narArch); if (a) $('#vActive').innerHTML = `<b>${esc(a.label)}</b> · ${a.g === 'W' ? 'Wanita' : 'Pria'}. Suara narator utama (tokoh punya suara sendiri di kartu “Pemeran suara tokoh”).`;
+    const cur = (F(p.narArch) || {}).k; const cat = $('#vCat'); if (cat.options.length < 2) cat.insertAdjacentHTML('beforeend', Object.keys(A).reduce((o, b) => { const t = A[b][0].replace(/ \((pria|wanita|cowok|cewek)\)| (laki-laki|perempuan)$/i, '').replace(/^(Pria|Wanita) muda$/, 'Dewasa muda').replace(/^(Bapak|Ibu)-\1$|^(Bapak-bapak|Ibu-ibu)$/, 'Bapak & Ibu').replace(/^(Kakek|Nenek)$/, 'Kakek & Nenek'); return o.includes(`>${t}<`) ? o : o + `<option value="${t}">${t}</option>`; }, ''));
+    const catOf = (a) => [...cat.options].map((o) => o.value).find((v) => v && (a.type.startsWith(v) || (v === 'Dewasa muda' && /muda$/.test(a.type)) || (v === 'Bapak & Ibu' && /^(Bapak|Ibu)/.test(a.type)) || (v === 'Kakek & Nenek' && /^(Kakek|Nenek)/.test(a.type))));
+    const list = ALL().filter((a) => (flt === 'all' || a.g === flt) && (!cat.value || catOf(a) === cat.value) && (!q || (a.label + ' ' + a.type + ' ' + a.fit).toLowerCase().includes(q))).sort((a, b) => (a.k === cur ? -1 : b.k === cur ? 1 : 0));
+    $('#vCount').textContent = `${list.length} dari ${ALL().length} suara`;
+    $('#voiceGrid').innerHTML = list.map((a) => { const on = a.k === cur; return `<div class="vrow ${on ? 'act' : ''}"><div class="vmeta"><b>${esc(a.name)}</b> <span class="chip">${a.g === 'W' ? 'Wanita' : 'Pria'} · ±${a.age} th</span><div class="muted small">${esc(a.type)}. Cocok: ${esc(a.fit)}</div></div><div class="vbtn"><button class="btn sm" data-act="previewVoice" data-v="${a.k}" title="Dengar contoh" aria-label="Dengar contoh ${esc(a.label)}"></button><button class="btn sm ${on ? '' : 'pri'}" data-act="pickVoice" data-v="${a.k}">${on ? 'Aktif ✓' : 'Pilih'}</button></div></div>`; }).join('') || '<div class="muted">Tidak ada suara yang cocok.</div>';
+    const a = F(p.narArch); if (a) $('#vActive').innerHTML = `<b>${esc(a.name)}</b> · ${a.g === 'W' ? 'Wanita' : 'Pria'} ±${a.age} th · ${esc(a.type)}`;
   };
   Object.assign(UI.actions, {
     pickVoice(el) { if (Gen.active) return toast('Tunggu generasi selesai.', 'warn'); setNarrator(App.project, el.dataset.v); changed(); UI.renderVoices(); UI.renderStudio(); },
@@ -4028,7 +4053,7 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   let shown = '';
   const paint = () => {
     try {
-      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.0';
+      const p = App.project; const box = $('#genStatus'); if (!p || !box) return; [['#duetBtn', 'Mode hemat', Settings.v.duet], ['#emoBtn', 'Emosi otomatis', Settings.v.autoEmo]].forEach(([q, t, on]) => { const el = $(q); el.textContent = t + ': ' + (on ? 'ON' : 'OFF'); el.classList.toggle('on', !!on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('#chipHint').textContent = (Settings.v.duet ? 'Hemat: sampai 4 baris digabung per permintaan.' : 'Hemat mati: 1 baris = 1 permintaan.') + ' ' + (Settings.v.autoEmo ? 'Emosi hasil analisis ikut dipakai.' : 'Emosi hanya dari [ ] di naskah atau pilihan per baris.') + ' · Versi 2.1';
       const [k, h] = Gen.active ? ['info', '⏳ <b>Sedang membuat suara…</b> ' + Gen.done + ' dari ' + Gen.total + ' scene. Biarkan aplikasi terbuka; ada bunyi saat selesai.'] : state(p);
       const col = { ok: 'var(--ok, #22c55e)', warn: 'var(--warn, #f59e0b)', err: 'var(--err, #ef4444)', info: 'var(--line, #475569)' }[k];
       const out = '<div style="border:2px solid ' + col + ';border-radius:10px;padding:10px 12px">' + h + '</div>'; if (out !== shown) { shown = out; box.innerHTML = out; }
@@ -4132,6 +4157,51 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
   UI.actions.scUndo = () => { put(prev); undo(false); toast('Naskah dikembalikan.', 'ok'); };
   const op = UI.actions.openProject; UI.actions.openProject = function () { undo(false); prev = ''; return op.apply(this, arguments); };
   const np = UI.actions.newProject; UI.actions.newProject = function () { undo(false); prev = ''; return np.apply(this, arguments); };
+})();
+</script>
+<script>
+/* ---- Arahan sutradara, gulir otomatis, master hidup ---- */
+(() => {
+  const C = {"A": ["Peran pembicara", "speaking in the role of a {}", "Narrator,Storyteller,Explainer,Presenter,Host,Co-host,Commentator,Analyst,Educator,Reporter,Journalist,News Anchor,Broadcaster,Announcer,Investigator,Documentarian,Historian,Reviewer,Critic,Orator,Lecturer,Instructor,Interviewer,Moderator,Public Speaker,Science Communicator,Motivational Speaker,Voice-over Artist,Voice Actor,Monologist"], "B": ["Jenis narator", "narrating like a {}", "First-Person Narrator,Second-Person Narrator,Third-Person Narrator,Omniscient Narrator,Limited Narrator,Objective Narrator,Subjective Narrator,Unreliable Narrator,Observer Narrator,Protagonist Narrator,Retrospective Narrator,Documentary Narrator,Dramatic Narrator,Interactive Narrator,Conversational Narrator"], "C": ["Gaya penyampaian", "{} delivery", "Conversational,Informative,Educational,Analytical,Investigative,Documentary,Cinematic,Dramatic,Suspenseful,Mysterious,Inspirational,Motivational,Persuasive,Argumentative,Satirical,Humorous,Sarcastic,Emotional,Philosophical,Academic,Journalistic,Casual,Formal,Story-driven,Opinion-based"], "D": ["Gaya storytelling", "pacing and tone of {}", "Linear Storytelling,Nonlinear Storytelling,Flashback,Flashforward,In Medias Res,Mystery Storytelling,Suspense Storytelling,Twist Ending,Cliffhanger,Interactive Storytelling,Immersive Storytelling,First-Person Storytelling,Third-Person Storytelling,Character-Driven Storytelling,Plot-Driven Storytelling,Documentary Storytelling,Historical Storytelling,Anecdotal Storytelling,Narrative Journalism,Dramatic Monologue"], "E": ["Karakter suara", "with a {}", "Deep Voice,Baritone Voice,Bass Voice,Tenor Voice,Alto Voice,Soprano Voice,Warm Voice,Bright Voice,Husky Voice,Raspy Voice,Smooth Voice,Breathy Voice,Resonant Voice,Crisp Voice,Authoritative Voice,Friendly Voice,Youthful Voice,Mature Voice,Calm Voice,Energetic Voice,Mysterious Voice,Dramatic Voice,Expressive Voice,Neutral Voice,Conversational Voice"], "F": ["Teknik vokal", "using {}", "Voice Modulation,Dynamic Intonation,Vocal Emphasis,Strategic Pausing,Dramatic Pausing,Controlled Pacing,Rapid Delivery,Slow Delivery,Whispering,Projection,Articulation,Enunciation,Vocal Dynamics,Emotional Inflection,Rhythmic Speech"], "G": ["Teknik menarik perhatian", "attention-grabbing energy of a {}", "Curiosity Gap,Triple Hook,Open Loop,Pattern Interrupt,Shock Opening,Question Hook,Contradiction Hook,Bold Statement,Relatable Opening,Story Hook,Cliffhanger Hook,Unexpected Revelation,Emotional Hook,Direct Address,Reverse Psychology"], "H": ["Karakter pembawaan", "persona of {}", "The Expert,The Teacher,The Detective,The Investigator,The Storyteller,The Philosopher,The Skeptic,The Observer,The Adventurer,The Historian,The Scientist,The Comedian,The Mentor,The Challenger,The Guide"]};
+  const $ = (q) => document.querySelector(q);
+  const phrase = (p) => Object.entries(p.director || {}).filter(([k, v]) => C[k] && v).map(([k, v]) => C[k][1].replace('{}', v)).join(', ');
+  const st = Cast.styleFor; Cast.styleFor = function (p, role) { const base = st.call(this, p, role); const d = role === 'NARATOR' || (p.director || {}).all ? phrase(p) : ''; return [base, d].filter(Boolean).join('; '); };
+  const box = document.createElement('div'); box.className = 'card'; box.id = 'dirCard';
+  box.innerHTML = '<details class="fold"><summary><h3>Arahan sutradara (opsional)</h3><div class="small muted" id="dirSum"></div></summary><div class="small muted" style="margin:8px 0">Arahan ini mengubah cara membaca, bukan isi naskah. Sudut pandang, alur, dan hook tetap harus ada di naskahnya.</div><div class="grid g2 keep2">' + Object.entries(C).map(([k, v]) => `<div><label class="f" for="dir${k}">${v[0]}</label><select id="dir${k}" data-cs="1" data-dir="${k}"><option value="">Tidak diatur</option>${v[2].split(',').map((x) => `<option>${x}</option>`).join('')}</select></div>`).join('') + '</div><div class="row" style="margin-top:10px;gap:10px"><label class="small"><input type="checkbox" id="dirAll"> Terapkan ke semua tokoh, bukan hanya narator</label><button class="btn sm" type="button" data-act="dirReset">Kosongkan arahan</button></div></details>';
+  $('#masterCard').insertAdjacentElement('beforebegin', box);
+  const paint = () => { if (!App.project) return; const d = App.project.director || {}; box.querySelectorAll('[data-dir]').forEach((s) => { s.value = d[s.dataset.dir] || ''; }); $('#dirAll').checked = !!d.all; const n = Object.keys(C).filter((k) => d[k]).map((k) => d[k]); $('#dirSum').textContent = n.length ? n.join(' · ') : '160 pilihan dalam 8 kelompok'; };
+  const save = () => { if (Gen.active) return; const p = App.project; const d = {}; box.querySelectorAll('[data-dir]').forEach((s) => { if (s.value) d[s.dataset.dir] = s.value; }); d.all = $('#dirAll').checked; p.director = d; Storage.scheduleSave(); paint(); UI.refreshStatuses(); };
+  box.addEventListener('change', save);
+  UI.actions.dirReset = () => { if (Gen.active) return; App.project.director = {}; paint(); Storage.scheduleSave(); UI.refreshStatuses(); toast('Arahan sutradara dikosongkan.', 'ok'); };
+  const rs = UI.renderStudio; UI.renderStudio = function () { const r = rs.apply(this, arguments); paint(); return r; }; paint();
+  $('#vCat').addEventListener('change', () => UI.renderVoices());
+  $('#readCard').addEventListener('change', () => UI.readSum());
+
+  /* gulir ke master setelah generate selesai */
+  const gs = Gen.start; Gen.start = async function (ids, opts = {}) {
+    const done = await gs.call(this, ids, opts);
+    if (done === true && !/Preview|Regenerate/i.test(opts.label || '') && this.done > 0 && !this.cancelled && !this.fatal && !this.failed.length) setTimeout(() => { if (UI.view !== 'studio') UI.go('studio'); setTimeout(() => $('#masterCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150); }, 500);
+    return done;
+  };
+
+  /* master narasi hidup saat diputar */
+  const card = $('#masterCard'); const au = $('#masterAudio'); au.insertAdjacentHTML('beforebegin', '<div id="liveBox" aria-live="off"><canvas id="liveBars"></canvas><div id="liveWho"></div><div id="liveText" class="muted"></div></div>');
+  const cv = $('#liveBars'); let raf = 0; let last = -1;
+  const frame = () => {
+    const m = App.master; const g = cv.getContext('2d'); const W = cv.width = cv.clientWidth * (window.devicePixelRatio || 1); const H = cv.height = 74 * (window.devicePixelRatio || 1); g.clearRect(0, 0, W, H);
+    const N = 40; const t = au.currentTime; const win = m ? Math.floor(m.rate * 0.02) : 0;
+    const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#00f0ff'); grad.addColorStop(0.55, '#8a5cff'); grad.addColorStop(1, '#ff3df0'); g.fillStyle = grad;
+    for (let i = 0; i < N; i++) {
+      let v = 0; if (m && !au.paused) { const at = Math.floor((t - (N / 2 - i) * 0.012) * m.rate); for (let j = 0; j < win; j += 4) { const x = m.samples[at + j] || 0; v += x * x; } v = Math.min(1, Math.sqrt(v / (win / 4)) * 3.2); }
+      const h = Math.max(3, v * H * (0.75 + 0.25 * Math.sin(t * 9 + i))); g.fillRect(i * W / N + 1, (H - h) / 2, W / N - 3, h);
+    }
+    const line = m && (m.timeline || []).find((l) => t >= l.start && t < l.end); const id = line ? line.start : -1;
+    if (id !== last) { last = id; if (line) { $('#liveWho').textContent = Screenplay.title(line.speaker || line.role); $('#liveText').textContent = line.text; } }
+    raf = au.paused ? 0 : requestAnimationFrame(frame);
+  };
+  au.addEventListener('play', () => { card.classList.add('playing'); if (!raf) raf = requestAnimationFrame(frame); });
+  ['pause', 'ended', 'emptied'].forEach((e) => au.addEventListener(e, () => { card.classList.remove('playing'); cancelAnimationFrame(raf); raf = 0; if (e === 'emptied') { last = -1; $('#liveWho').textContent = $('#liveText').textContent = ''; } frame(); }));
+  au.addEventListener('seeked', () => { if (au.paused) frame(); });
 })();
 </script>
 </body></html>

@@ -24,6 +24,12 @@ PENTING
 - Setelah memperbarui index.html, naikkan VERSION di sw.js (mis. sann-v2) agar HP memuat versi terbaru.
 
 
+VERSI 2.1
+- 40 karakter suara bernama (20 pria, 20 wanita) dengan umur dan kecocokan, bisa disaring per kategori.
+- Arahan sutradara: 160 pilihan dalam 8 kelompok (Audio Studio, opsional).
+- Aturan pembacaan dan Narator aktif diringkas.
+- Selesai generate, halaman menggulir ke Master narasi; saat diputar muncul batang suara dan kalimat yang sedang dibaca.
+
 VERSI 2.0
 - Tampilan baru dan ikon baru. Huruf Orbitron & Exo 2 dimuat dari Google Fonts (tanpa internet pertama kali, dipakai huruf bawaan HP).
 - API key sekarang di Dashboard.
